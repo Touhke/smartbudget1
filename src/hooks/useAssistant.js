@@ -12,11 +12,21 @@ export default function useAssistant({ userId, today, month }) {
 
   useEffect(() => {
     if (!userId) return;
+    let active = true;
+    setLoading(true);
     base44.entities.AssistantChat.filter({ created_by_id: userId }, { sort: '-updated_date', limit: 30 }).then((page) => {
-      setChats(page.items);
-      setChatId(page.items[0]?.id || '');
-      setLoading(false);
+      if (!active) return;
+      const items = page.items || [];
+      setChats(items);
+      setChatId(items[0]?.id || '');
+    }).catch(() => {
+      if (active) setError("L'historique de l'assistant n'a pas pu être chargé.");
+    }).finally(() => {
+      if (active) setLoading(false);
     });
+    return () => {
+      active = false;
+    };
   }, [userId]);
 
   // Renvoie false si la question n'est pas partie, pour la remettre dans le champ.

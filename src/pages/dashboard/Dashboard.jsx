@@ -17,7 +17,7 @@ import { inRange } from '@/lib/finance';
 
 function Skeleton() {
   return (
-    <div className="space-y-4">
+    <div className="space-y-3.5">
       <div className="h-8 w-56 animate-pulse rounded-md bg-paper-line/60" />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[0, 1, 2, 3].map((i) => (
@@ -99,43 +99,42 @@ export default function Dashboard() {
         </motion.div>
       </div>
 
-      <div className="pt-2">
-        <StatCards totals={totals} month={month} movements={movements} monthRange={monthRange} intro={intro} />
-      </div>
+      <StatCards totals={totals} month={month} movements={movements} monthRange={monthRange} intro={intro} />
 
-      <Reveal delay={intro ? 0.95 : 0.04} y={16}>
+      <Reveal delay={intro ? 0.95 : 0.04} y={14}>
         <SmartReportCard finance={finance} />
       </Reveal>
 
-      <div className="grid gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
-        <div className="space-y-4">
-          <Reveal delay={intro ? 1 : 0.05} y={16}>
-            <FinanceChart movements={movements} today={finance.today} intro={intro} monthRange={monthRange} />
+      <div className="grid items-start gap-3.5 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.85fr)]">
+        <div className="space-y-3.5">
+          <Reveal delay={intro ? 1 : 0.05} y={14}>
+            <FinanceChart movements={movements} today={finance.today} intro={intro} monthRange={monthRange} compact />
           </Reveal>
-          <Reveal delay={intro ? 1.15 : 0.1} y={16}>
+          <Reveal delay={intro ? 1.15 : 0.1} y={14}>
             <RecentTransactions
               movements={monthMovements}
               categories={categories}
               onChanged={reload}
               intro={intro}
-              limit={6}
+              limit={5}
               title="Transactions du mois"
             />
           </Reveal>
         </div>
 
-        <div className="space-y-4">
-          <Reveal delay={intro ? 1.05 : 0.08} y={16}>
-            <ExpenseDonut movements={movements} categories={categories} monthRange={monthRange} intro={intro} />
+        <div className="space-y-3.5">
+          <Reveal delay={intro ? 1.05 : 0.08} y={14}>
+            <ExpenseDonut movements={movements} categories={categories} monthRange={monthRange} intro={intro} compact />
           </Reveal>
-          <Reveal delay={intro ? 1.15 : 0.14} y={16}>
-            <SavingsGoals movements={movements} goals={goals} intro={intro} />
-          </Reveal>
-          <Reveal delay={intro ? 1.25 : 0.2} y={16}>
-            <TipCard />
+          <Reveal delay={intro ? 1.15 : 0.14} y={14}>
+            <SavingsGoals movements={movements} goals={goals} intro={intro} compact />
           </Reveal>
         </div>
       </div>
+
+      <Reveal delay={intro ? 1.25 : 0.18} y={14}>
+        <TipCard />
+      </Reveal>
     </div>
   );
 }

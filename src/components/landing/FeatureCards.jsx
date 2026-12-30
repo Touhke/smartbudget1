@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, BookOpen, ChevronDown, Gauge, Target } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronDown, Gauge, MessageCircle, Target } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
 import { EASE_OUT, viewportOnce } from './motionPresets';
 
-const ICONS = { registre: BookOpen, budgets: Gauge, epargne: Target };
+const ICONS = { registre: BookOpen, budgets: Gauge, epargne: Target, assistant: MessageCircle };
 const DARK = new Set(['budgets']);
 const RING = 2 * Math.PI * 28;
 
@@ -67,6 +67,31 @@ function CardVisual({ kind, active, dark, labels }) {
             </div>
           </div>
         ))}
+      </div>
+    );
+  }
+
+  if (kind === 'assistant') {
+    return (
+      <div className="mt-6 space-y-2.5">
+        <motion.div
+          className="ml-auto w-fit max-w-[88%] rounded-lg rounded-br-sm bg-brand/15 px-3 py-2 font-body text-[10px] leading-relaxed text-brand-ink"
+          animate={{ x: active ? -4 : 0 }}
+          transition={{ duration: 0.35, ease: EASE_OUT }}
+        >
+          Comment évoluent mes dépenses ?
+        </motion.div>
+        <motion.div
+          className="flex gap-2 rounded-lg border border-paper-line bg-paper px-3 py-2.5"
+          animate={{ x: active ? 4 : 0 }}
+          transition={{ duration: 0.35, delay: 0.04, ease: EASE_OUT }}
+        >
+          <MessageCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-deep" aria-hidden="true" />
+          <span className="space-y-1.5">
+            <span className="block h-1.5 w-28 max-w-full rounded-full bg-graphite/15" />
+            <span className="block h-1.5 w-20 max-w-full rounded-full bg-graphite/10" />
+          </span>
+        </motion.div>
       </div>
     );
   }
@@ -222,7 +247,7 @@ export default function FeatureCards() {
         <p className="mt-4 font-body text-[0.95rem] leading-relaxed text-ink-muted">{t.features.body}</p>
       </motion.div>
 
-      <div className="mt-12 grid items-start gap-6 md:grid-cols-3">
+      <div className="mt-10 grid items-start gap-5 md:grid-cols-2 xl:grid-cols-4">
         {t.features.items.map((feature, index) => (
           <FeatureCard
             key={feature.id}

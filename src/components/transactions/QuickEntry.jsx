@@ -9,12 +9,12 @@ import { parseQuickEntry } from '@/lib/quickEntry';
 export default function QuickEntry({ movements, categories, today, onSaved }) {
   const { toast } = useToast();
   const [text, setText] = useState('');
-  const [picked, setPicked] = useState('');
+  const [picked, setPicked] = useState(null);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
   const entry = useMemo(() => parseQuickEntry(text, { categories, movements, today }), [text, categories, movements, today]);
-  const categoryId = picked || entry.categoryId;
+  const categoryId = picked ?? entry.categoryId;
   const category = categories.find((c) => c.id === categoryId);
 
   const submit = async (e) => {
@@ -40,7 +40,7 @@ export default function QuickEntry({ movements, categories, today, onSaved }) {
       await onSaved();
       toast({ title: 'Opération enregistrée', description: `${draft.label}, ${fmtDZD(draft.amount)}, le ${fmtDate(draft.date)}` });
       setText('');
-      setPicked('');
+      setPicked(null);
     } catch {
       setError("L'enregistrement a échoué. Réessayez dans un instant.");
     } finally {
@@ -60,7 +60,7 @@ export default function QuickEntry({ movements, categories, today, onSaved }) {
           autoComplete="off"
           onChange={(e) => {
             setText(e.target.value);
-            setPicked('');
+            setPicked(null);
             setError('');
           }}
           placeholder="restaurant 1800 hier"

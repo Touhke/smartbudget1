@@ -1,5 +1,8 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import { Pencil, Plus } from 'lucide-react';
+import { brandButton, iconButton } from '@/components/dash/formStyles';
+import CategoryDialog from '@/components/dash/CategoryDialog';
 import PageHeader from '@/components/dash/PageHeader';
 import Reveal from '@/components/dash/Reveal';
 import { categoryIcon } from '@/components/dash/icons';
@@ -7,7 +10,8 @@ import { expenseByCategory, fmtDZD } from '@/lib/finance';
 
 export default function Categories() {
   const { finance } = useOutletContext();
-  const { categories, movements, monthRange, loading } = finance;
+  const { categories, movements, budgets, monthRange, loading, reload } = finance;
+  const [editing, setEditing] = useState(null);
 
   const { usage, totalSpent, counts } = useMemo(() => {
     const map = new Map();
@@ -36,7 +40,14 @@ export default function Categories() {
         eyebrow="Organisation"
         title="Catégories"
         subtitle="Chaque opération est rattachée à une catégorie pour garder des comptes lisibles."
-      />
+      >
+        {!loading && (
+          <button type="button" className={brandButton} onClick={() => setEditing('new')}>
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            Nouvelle catégorie
+          </button>
+        )}
+      </PageHeader>
 
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -72,11 +83,25 @@ export default function Categories() {
                       </p>
                     )}
                   </div>
+                  <button type="button" onClick={() => setEditing(category)} className={iconButton} aria-label={`Modifier ${category.name}`}>
+                    <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
                 </div>
               </Reveal>
             );
           })}
         </div>
+      )}
+
+      {editing && (
+        <CategoryDialog
+          category={editing === 'new' ? null : editing}
+          categories={categories}
+          movements={movements}
+          budgets={budgets}
+          onSaved={reload}
+          onClose={() => setEditing(null)}
+        />
       )}
     </div>
   );

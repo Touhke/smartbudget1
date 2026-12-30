@@ -95,7 +95,7 @@ export default function AddTransactionButton({ movements = [], categories = [], 
         className={
           variant === 'solid'
             ? 'group inline-flex items-center gap-2 rounded-lg bg-brand px-3.5 py-2.5 font-heading text-[12px] font-semibold text-graphite outline-none transition-[background-color,box-shadow] duration-300 hover:bg-brand-soft hover:shadow-[0_12px_28px_-16px_rgba(255,120,31,0.9)] focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2'
-            : 'group inline-flex items-center gap-2 rounded-lg border border-paper-line px-3.5 py-2.5 font-heading text-[12px] text-ink outline-none transition-colors duration-300 hover:border-brand/45 focus-visible:ring-2 focus-visible:ring-brand'
+            : 'group inline-flex items-center gap-2 rounded-lg border border-brand/30 bg-brand/5 px-3.5 py-2.5 font-heading text-[12px] font-medium text-brand-ink outline-none transition-colors duration-300 hover:border-brand/55 hover:bg-brand/10 focus-visible:ring-2 focus-visible:ring-brand'
         }
       >
         <Plus className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-90" aria-hidden="true" />
@@ -212,7 +212,7 @@ export default function AddTransactionButton({ movements = [], categories = [], 
                 type="submit"
                 disabled={saving}
                 whileTap={reduce || saving ? undefined : { scale: 0.985 }}
-                className="inline-flex items-center gap-2 rounded-lg bg-graphite px-4 py-2 font-heading text-[12px] font-semibold text-ondark outline-none transition-colors duration-300 hover:bg-graphite-soft focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 font-heading text-[12px] font-semibold text-graphite outline-none transition-colors duration-300 hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-60"
               >
                 {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
                 {saving ? 'Enregistrement…' : 'Enregistrer'}

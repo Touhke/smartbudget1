@@ -17,34 +17,34 @@ export default function BudgetPulse({ limit, spent, pace }) {
   }
 
   return (
-    <section className="rounded-2xl bg-graphite p-5 text-ondark sm:p-6">
+    <section className="rounded-xl border border-paper-line bg-paper-soft p-5 text-ink sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-body text-[12px] text-ondark-muted">{remaining < 0 ? 'Dépassement total' : 'Encore disponible dans vos enveloppes'}</p>
-          <p className="mt-1 font-heading text-[2rem] font-semibold leading-none tabular-nums text-brand sm:text-[2.5rem]">
+          <p className="font-body text-[12px] text-ink-muted">{remaining < 0 ? 'Dépassement total' : 'Encore disponible dans vos enveloppes'}</p>
+          <p className={`mt-1 font-heading text-[2rem] font-semibold leading-none tabular-nums sm:text-[2.5rem] ${remaining < 0 ? 'text-negative' : 'text-brand-deep'}`}>
             <CountUp value={Math.abs(remaining)} format={(v) => fmtDZD(v)} />
           </p>
         </div>
-        <p className="max-w-[16rem] font-body text-[13px] leading-relaxed text-ondark">{verdict}</p>
+        <p className="max-w-[16rem] font-body text-[13px] leading-relaxed text-ink-muted">{verdict}</p>
       </div>
       <div className="relative mt-6 pb-6">
-        <div className="h-3 overflow-hidden rounded-full bg-graphite-line">
+        <div className="h-3 overflow-hidden rounded-full bg-paper-line">
           <motion.div
-            className={`h-full rounded-full ${remaining < 0 ? 'bg-negative-soft' : 'bg-brand'}`}
+            className={`h-full rounded-full ${remaining < 0 ? 'bg-negative' : 'bg-brand'}`}
             initial={reduce ? false : { width: 0 }}
             animate={{ width: `${Math.min(100, pct)}%` }}
             transition={{ duration: 0.9, ease: EASE }}
           />
         </div>
         {pace && (
-          <div className="absolute -top-1 h-5 w-0.5 bg-ondark" style={{ left: `${Math.min(99.5, elapsed)}%` }}>
-            <span className={`absolute top-6 whitespace-nowrap font-body text-[11px] text-ondark-muted ${elapsed > 50 ? 'right-0' : 'left-0'}`}>
+          <div className="absolute -top-1 h-5 w-0.5 bg-ink" style={{ left: `${Math.min(99.5, elapsed)}%` }}>
+            <span className={`absolute top-6 whitespace-nowrap font-body text-[11px] text-ink-muted ${elapsed > 50 ? 'right-0' : 'left-0'}`}>
               Aujourd'hui
             </span>
           </div>
         )}
       </div>
-      <p className="font-body text-[12px] text-ondark-muted">
+      <p className="font-body text-[12px] text-ink-muted">
         {fmtDZD(spent)} dépensés sur {fmtDZD(limit)}
       </p>
     </section>

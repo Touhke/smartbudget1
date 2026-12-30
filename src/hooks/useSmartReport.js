@@ -17,7 +17,12 @@ export default function useSmartReport({ start, end }, { userId, today, version 
     setError('');
     setEmpty(false);
     base44.entities.SmartReport.filter({ created_by_id: userId, start, end }, { sort: '-generated_at', limit: 1 }).then((page) => {
-      if (current.current === key) setState({ key, report: page.items[0] || null });
+      if (current.current === key) setState({ key, report: page.items?.[0] || null });
+    }).catch(() => {
+      if (current.current === key) {
+        setState({ key, report: null });
+        setError('Le bilan enregistré n’a pas pu être chargé. Vous pouvez réessayer de le générer.');
+      }
     });
   }, [userId, start, end, key]);
 

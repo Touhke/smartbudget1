@@ -27,7 +27,7 @@ function ChartTooltip({ active, payload, label }) {
   );
 }
 
-export default function FinanceChart({ movements, today, intro, monthRange }) {
+export default function FinanceChart({ movements, today, intro, monthRange, compact = false }) {
   const reduce = useReducedMotion();
   const [period, setPeriod] = useState('30J');
   const active = PERIODS.find((p) => p.key === period) || PERIODS[1];
@@ -97,7 +97,7 @@ export default function FinanceChart({ movements, today, intro, monthRange }) {
       </div>
 
       <motion.div
-        className="mt-4 h-[260px] w-full"
+        className={`mt-3 w-full ${compact ? 'h-[220px]' : 'h-[260px]'}`}
         initial={reduce ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5, delay: reduce ? 0 : intro ? 1 : 0.1 }}

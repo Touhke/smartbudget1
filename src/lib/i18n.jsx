@@ -63,7 +63,7 @@ const fr = {
   },
   features: {
     eyebrow: 'Fonctionnalités',
-    title: 'Trois gestes,',
+    title: 'Quatre gestes,',
     accent: 'et tout est clair',
     body: "Survolez les cartes, puis ouvrez-en une pour voir le détail. Chaque comportement répond à une règle financière précise.",
     open: 'Voir le détail',
@@ -94,6 +94,16 @@ const fr = {
         points: [
           "Un retrait depuis l'épargne reste rattaché à son objectif.",
           'Le solde disponible et l’épargne ne peuvent pas se contredire.',
+        ],
+      },
+      {
+        id: 'assistant',
+        title: 'Un assistant qui connaît vos chiffres',
+        text: 'Posez vos questions sur les dépenses, les budgets ou vos objectifs et obtenez une réponse reliée à vos données.',
+        points: [
+          'Les montants sont calculés depuis vos opérations et vos périodes choisies.',
+          'L’assistant consulte vos données sans modifier vos transactions ni vos budgets.',
+          'Les libellés de vos opérations et vos identifiants ne sont pas transmis à l’IA.',
         ],
       },
     ],
@@ -249,7 +259,7 @@ const en = {
   },
   features: {
     eyebrow: 'Features',
-    title: 'Three gestures,',
+    title: 'Four gestures,',
     accent: 'and everything is clear',
     body: 'Hover the cards, then open one to see the details. Every behaviour follows a precise financial rule.',
     open: 'See details',
@@ -280,6 +290,16 @@ const en = {
         points: [
           'A withdrawal from savings stays attached to its goal.',
           'The available balance and the savings can never contradict each other.',
+        ],
+      },
+      {
+        id: 'assistant',
+        title: 'An assistant grounded in your numbers',
+        text: 'Ask about spending, budgets or savings goals and get answers tied to your own data.',
+        points: [
+          'Amounts are calculated from your transactions and selected periods.',
+          'The assistant can read your data but cannot change transactions or budgets.',
+          'Transaction labels and account identifiers are not sent to the AI.',
         ],
       },
     ],

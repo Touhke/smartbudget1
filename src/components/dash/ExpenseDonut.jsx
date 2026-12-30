@@ -20,7 +20,7 @@ const renderActive = (props) => {
   );
 };
 
-export default function ExpenseDonut({ movements, categories, monthRange, intro }) {
+export default function ExpenseDonut({ movements, categories, monthRange, intro, compact = false }) {
   const reduce = useReducedMotion();
   const [active, setActive] = useState(null);
 
@@ -35,7 +35,7 @@ export default function ExpenseDonut({ movements, categories, monthRange, intro 
       <h2 className="font-heading text-[15px] font-semibold tracking-tight text-ink">Répartition des dépenses</h2>
       <p className="mt-1 font-body text-[11px] text-ink-faint">Mois en cours</p>
 
-      <div className="relative mt-2 h-[190px] w-full">
+      <div className={`relative mt-2 w-full ${compact ? 'h-[150px]' : 'h-[190px]'}`}>
         {rows.total > 0 ? (
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
@@ -76,7 +76,7 @@ export default function ExpenseDonut({ movements, categories, monthRange, intro 
       </div>
 
       <ul className="mt-3 space-y-1.5">
-        {rows.raw.slice(0, 5).map((r, i) => {
+        {rows.raw.slice(0, compact ? 4 : 5).map((r, i) => {
           const pct = rows.total > 0 ? Math.round((r.total / rows.total) * 100) : 0;
           return (
             <li
@@ -95,14 +95,14 @@ export default function ExpenseDonut({ movements, categories, monthRange, intro 
         })}
       </ul>
 
-      <div className="mt-3 flex items-start gap-2 rounded-xl bg-brand/10 px-3 py-2.5">
+      {!compact && <div className="mt-3 flex items-start gap-2 rounded-xl bg-brand/10 px-3 py-2.5">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-deep" aria-hidden="true" />
         <p className="font-body text-[11px] leading-relaxed text-brand-ink">
           {rows.total > 0
             ? "Surveillez les catégories qui dépassent 30 % : ce sont souvent elles qui mangent votre marge."
             : 'Aucune dépense ce mois-ci — saisissez vos premières opérations pour voir la répartition.'}
         </p>
-      </div>
+      </div>}
     </div>
   );
 }

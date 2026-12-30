@@ -30,30 +30,30 @@ function useTrends(movements, monthRange, month) {
   }, [movements, monthRange, month]);
 }
 
-function Trend({ trend, dark }) {
+function Trend({ trend }) {
   if (!trend || trend.pct === null || !Number.isFinite(trend.pct)) return null;
   const up = trend.pct >= 0;
   const good = trend.positive;
   const Icon = up ? ArrowUpRight : ArrowDownRight;
   const color = good ? 'text-positive' : 'text-negative';
   return (
-    <span className={`inline-flex items-center gap-1 ${color}`} title="Par rapport au mois précédent">
+    <span className={`inline-flex shrink-0 items-center gap-1 whitespace-nowrap ${color}`} title="Par rapport au mois précédent">
       <Icon className="h-3 w-3" aria-hidden="true" />
       <span className="font-heading text-[11px] tabular-nums">{Math.abs(trend.pct)} %</span>
-      <span className={`font-body text-[10px] ${dark ? 'text-ondark-faint' : 'text-ink-faint'}`}>vs mois dernier</span>
+      <span className="font-body text-[10px] text-ink-faint">vs mois dernier</span>
     </span>
   );
 }
 
 function Card({ title, caption, value, icon: Icon, tone = 'light', trend, delay = 0, reduce }) {
-  const dark = tone === 'dark';
+  const featured = tone === 'featured';
   return (
     <motion.div variants={riseItem(16, 0.5)} whileHover={reduce ? undefined : { y: -4 }} className="group relative">
       <div
         className={`relative h-full overflow-hidden rounded-2xl border p-5 transition-[border-color,box-shadow] duration-300 ${
-          dark
-            ? 'border-graphite bg-graphite group-hover:shadow-[0_18px_44px_-24px_rgba(23,23,23,0.7)]'
-            : 'border-paper-line bg-paper-soft group-hover:border-brand/45 group-hover:shadow-[0_18px_44px_-28px_rgba(23,23,23,0.35)]'
+          featured
+            ? 'border-brand/25 bg-brand/10 group-hover:border-brand/45 group-hover:shadow-[0_16px_34px_-26px_rgba(255,120,31,0.55)]'
+            : 'border-paper-line bg-paper-soft group-hover:border-brand/40 group-hover:shadow-[0_16px_34px_-26px_rgba(23,23,23,0.24)]'
         }`}
       >
         <span
@@ -63,26 +63,26 @@ function Card({ title, caption, value, icon: Icon, tone = 'light', trend, delay 
 
         <div className="flex items-start justify-between">
           <p
-            className={`font-heading text-[10px] uppercase tracking-[0.22em] ${dark ? 'text-ondark-faint' : 'text-ink-faint'}`}
+            className="font-heading text-[10px] uppercase tracking-[0.22em] text-ink-faint"
           >
             {title}
           </p>
           <span
             className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105 ${
-              dark ? 'border-white/15 text-brand' : 'border-paper-line text-ink-muted group-hover:border-brand/40 group-hover:text-brand-deep'
+              featured ? 'border-brand/25 bg-paper-soft/70 text-brand-deep' : 'border-paper-line text-ink-muted group-hover:border-brand/40 group-hover:text-brand-deep'
             }`}
           >
             <Icon className="h-4 w-4" aria-hidden="true" />
           </span>
         </div>
 
-        <p className={`mt-5 font-heading text-[1.6rem] leading-none tracking-tight ${dark ? 'text-brand' : 'text-ink'}`}>
+        <p className={`mt-5 font-heading text-[1.6rem] leading-none tracking-tight ${featured ? 'text-brand-deep' : 'text-ink'}`}>
           <CountUp value={value} delay={delay} format={(v) => fmtDZD(v)} />
         </p>
 
         <div className="mt-2.5 flex items-center justify-between gap-2">
-          <p className={`font-body text-[11px] ${dark ? 'text-ondark-muted' : 'text-ink-faint'}`}>{caption}</p>
-          <Trend trend={trend} dark={dark} />
+          <p className="font-body text-[11px] text-ink-faint">{caption}</p>
+          <Trend trend={trend} />
         </div>
       </div>
     </motion.div>
@@ -100,7 +100,7 @@ export default function StatCards({ totals, month, movements, monthRange, intro 
       initial={reduce ? false : 'hidden'}
       animate="show"
     >
-      <Card reduce={reduce} title="Solde disponible" caption="Solde courant, toutes opérations" value={totals.available} icon={Wallet} tone="dark" trend={trends.available} delay={0.1} />
+      <Card reduce={reduce} title="Solde disponible" caption="Solde courant, toutes opérations" value={totals.available} icon={Wallet} tone="featured" trend={trends.available} delay={0.1} />
       <Card reduce={reduce} title="Revenus du mois" caption="Encaissé depuis le 1er" value={month.income} icon={ArrowUpRight} trend={trends.income} delay={0.25} />
       <Card reduce={reduce} title="Dépenses du mois" caption="Débité depuis le 1er" value={month.expense} icon={ArrowDownRight} trend={trends.expense} delay={0.4} />
       <Card reduce={reduce} title="Épargne réservée" caption="Affectée à vos objectifs" value={totals.savings} icon={PiggyBank} trend={trends.savings} delay={0.55} />

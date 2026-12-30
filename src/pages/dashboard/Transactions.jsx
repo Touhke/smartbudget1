@@ -7,10 +7,9 @@ import PageHeader from '@/components/dash/PageHeader';
 import AddTransactionButton from '@/components/dash/AddTransactionButton';
 import Reveal from '@/components/dash/Reveal';
 import QuickEntry from '@/components/transactions/QuickEntry';
-import SpendingCalendar from '@/components/transactions/SpendingCalendar';
 import DayJournal from '@/components/transactions/DayJournal';
 import EditTransactionDialog from '@/components/transactions/EditTransactionDialog';
-import { fmtDate, fmtDZD, fmtMonthLabel, inRange, validateMovement } from '@/lib/finance';
+import { fmtDZD, fmtMonthLabel, inRange, validateMovement } from '@/lib/finance';
 
 const FILTERS = [
   { key: 'all', label: 'Tout', types: null },
@@ -26,12 +25,9 @@ export default function Transactions() {
   const [params] = useSearchParams();
   const q = params.get('q') || '';
   const [filter, setFilter] = useState('all');
-  const [day, setDay] = useState('');
   const [found, setFound] = useState(null);
   const [editing, setEditing] = useState(null);
   const [busyId, setBusyId] = useState('');
-
-  useEffect(() => setDay(''), [monthRange]);
 
   // movements en dépendance : les résultats restent à jour après une modification.
   useEffect(() => {
@@ -48,7 +44,7 @@ export default function Transactions() {
     };
   }, [q, movements, userId]);
 
-  const base = q ? found ?? [] : movements.filter((m) => (day ? m.date === day : inRange(m.date, monthRange)));
+  const base = q ? found ?? [] : movements.filter((m) => inRange(m.date, monthRange));
   const types = FILTERS.find((f) => f.key === filter).types;
   const rows = types ? base.filter((m) => types.includes(m.type)) : base;
 
@@ -77,7 +73,7 @@ export default function Transactions() {
     act(m, () => base44.entities.Movement.create(draft), "Refaite à la date d'aujourd'hui");
   };
 
-  const scope = q ? `pour « ${q} »` : day ? `le ${fmtDate(day)}` : `en ${fmtMonthLabel(monthRange.start)}`;
+  const scope = q ? `pour « ${q} »` : `en ${fmtMonthLabel(monthRange.start)}`;
 
   return (
     <div className="space-y-5">
@@ -93,11 +89,7 @@ export default function Transactions() {
             <QuickEntry movements={movements} categories={categories} today={today} onSaved={reload} />
           </Reveal>
 
-          <div className={`grid items-start gap-5 ${q ? '' : 'lg:grid-cols-[270px_minmax(0,1fr)]'}`}>
-            {!q && (
-              <SpendingCalendar movements={movements} range={monthRange} today={today} selected={day} onSelect={setDay} />
-            )}
-            <div className="min-w-0 space-y-3">
+          <div className="min-w-0 space-y-3">
               <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-lg border border-paper-line bg-paper-soft p-1">
                 {FILTERS.map((f) => (
                   <button
@@ -125,7 +117,6 @@ export default function Transactions() {
                 onDelete={(m) => act(m, () => base44.entities.Movement.delete(m.id), 'Opération supprimée')}
                 empty={q && !found ? 'Recherche en cours…' : `Aucune opération ${scope}.`}
               />
-            </div>
           </div>
         </>
       )}

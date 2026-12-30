@@ -7,9 +7,9 @@ import CountUp from './CountUp';
 import { EASE } from './motion';
 import { goalIcon } from './icons';
 
-export default function SavingsGoals({ movements, goals, intro = false }) {
+export default function SavingsGoals({ movements, goals, intro = false, compact = false }) {
   const reduce = useReducedMotion();
-  const list = (goals || []).slice(0, 3);
+  const list = (goals || []).slice(0, compact ? 2 : 3);
 
   return (
     <div className="rounded-2xl border border-paper-line bg-paper-soft p-5">
@@ -24,7 +24,7 @@ export default function SavingsGoals({ movements, goals, intro = false }) {
         </Link>
       </div>
 
-      <ul className="mt-4 space-y-5">
+      <ul className={`mt-3 ${compact ? 'space-y-3' : 'space-y-5'}`}>
         {list.length === 0 && (
           <li className="py-4 text-center font-body text-[12px] text-ink-faint">Aucun objectif pour le moment.</li>
         )}

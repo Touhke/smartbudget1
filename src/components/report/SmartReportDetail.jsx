@@ -47,6 +47,13 @@ export default function SmartReportDetail({ range, finance }) {
         <section className="rounded-2xl border border-paper-line border-t-brand bg-paper-soft p-5 [border-top-width:3px]">
           <ReportHeader smart={smart} periodLabel={label} canRemove />
           {report && <Synthesis figures={report.figures} summary={report.narrative.summary} />}
+          {!report && !smart.loading && (
+            <p className="mt-3 max-w-2xl font-body text-[13px] leading-relaxed text-ink-muted">
+              {smart.empty
+                ? 'Cette période ne contient aucune opération à analyser.'
+                : 'Générez le bilan pour obtenir une synthèse, les évolutions de vos catégories et des pistes liées à vos chiffres.'}
+            </p>
+          )}
         </section>
       </Reveal>
       {report && (

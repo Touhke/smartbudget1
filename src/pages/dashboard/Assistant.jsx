@@ -39,7 +39,7 @@ export default function Assistant() {
           <History className="h-3.5 w-3.5" aria-hidden="true" />
           Historique
         </button>
-        <button type="button" onClick={() => open('')} disabled={Boolean(pending) || !chatId} className={lineButton}>
+        <button type="button" onClick={() => open('')} disabled={Boolean(pending) || loading} className={lineButton}>
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Nouvelle discussion
         </button>

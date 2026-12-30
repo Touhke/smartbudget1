@@ -47,13 +47,14 @@ export function parseQuickEntry(text, { categories, movements, today }) {
   const amount = match ? toAmount(match[1] + (match[2] || '')) * (match[3] ? 1000 : 1) : 0;
   const label = (match ? rest.replace(match[0], ' ') : rest).replace(/\s+/g, ' ').trim();
   const words = plain(label).split(/[^a-z0-9]+/).filter((w) => w.length > 2);
+  const normalizedLabel = plain(label);
 
   const find = (test) => categories.find(test);
   // Priorité aux habitudes, puis au nom de la catégorie, puis aux mots courants.
   const habit = movements.find((m) => m.categoryId && label && plain(m.label) === plain(label));
   const category =
     (habit && find((c) => c.id === habit.categoryId)) ||
-    find((c) => words.includes(plain(c.name))) ||
+    find((c) => normalizedLabel.includes(plain(c.name))) ||
     find((c) => (KEYWORDS[c.icon] || []).some((k) => words.includes(k)));
 
   return {
