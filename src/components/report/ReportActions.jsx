@@ -1,13 +1,15 @@
 import React from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 
 const LABELS = { transactions: 'Voir les transactions', budgets: 'Ouvrir les budgets', objectifs: 'Ouvrir les objectifs' };
 
 export default function ReportActions({ suggestions, end }) {
+  const reduce = useReducedMotion();
   const month = end.slice(0, 7);
   return (
-    <section className="h-full rounded-2xl bg-graphite p-5 text-ondark">
+    <motion.section whileHover={reduce ? undefined : { y: -3 }} transition={{ duration: 0.25 }} className="h-full rounded-2xl bg-graphite p-5 text-ondark shadow-[0_12px_30px_-26px_rgba(23,23,23,0.65)]">
       <h3 className="font-heading text-[15px] font-semibold">Pistes pour la suite</h3>
       <ul className="mt-2 divide-y divide-graphite-line">
         {suggestions.map((s) => (
@@ -24,6 +26,6 @@ export default function ReportActions({ suggestions, end }) {
           </li>
         ))}
       </ul>
-    </section>
+    </motion.section>
   );
 }

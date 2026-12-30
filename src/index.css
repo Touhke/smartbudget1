@@ -84,6 +84,20 @@
   }
 }
 
+@layer components {
+  .sb-hover-card {
+    transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1), border-color 240ms ease, box-shadow 240ms ease;
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .sb-hover-card:hover {
+      transform: translateY(-3px);
+      border-color: hsl(var(--brand) / 0.35);
+      box-shadow: 0 16px 34px -28px hsl(var(--graphite) / 0.48);
+    }
+  }
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
@@ -131,5 +145,8 @@ html {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .sb-hover-card {
+    transition: none !important;
   }
 }

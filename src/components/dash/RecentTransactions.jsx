@@ -4,7 +4,6 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ChevronRight, Trash2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { fmtDateShort, fmtDZD } from '@/lib/finance';
-import { categoryIcon } from './icons';
 import { EASE } from './motion';
 
 const amountText = (m) => {
@@ -29,7 +28,7 @@ export default function RecentTransactions({ movements, categories, limit = 6, o
   };
 
   return (
-    <div className="rounded-2xl border border-paper-line bg-paper-soft p-5">
+    <div className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft p-5">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-heading text-[15px] font-semibold tracking-tight text-ink">{title}</h2>
         <Link
@@ -49,8 +48,8 @@ export default function RecentTransactions({ movements, categories, limit = 6, o
       <ul className="mt-3 md:hidden">
         {rows.map((m, index) => {
           const category = (categories || []).find((c) => c.id === m.categoryId);
-          const Icon = categoryIcon(category?.icon);
           const delay = reduce ? 0 : intro ? 1.1 + index * 0.06 : index * 0.04;
+          const color = category?.color || (m.type === 'income' ? '#2F7D5B' : m.type.startsWith('savings') ? '#547D8C' : '#E96820');
           return (
             <motion.li
               key={m.id}
@@ -61,8 +60,8 @@ export default function RecentTransactions({ movements, categories, limit = 6, o
               transition={{ duration: 0.4, delay, ease: EASE }}
               className="group relative flex items-center gap-3 border-b border-paper-line/70 py-3 last:border-0 transition-colors duration-200 hover:bg-paper"
             >
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-paper-line bg-paper text-ink-muted transition-colors duration-300 group-hover:border-brand/40 group-hover:text-brand-deep" aria-hidden="true">
-                <Icon className="h-4 w-4" />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-paper transition-transform duration-300 group-hover:scale-105" aria-hidden="true">
+                <span className="h-3 w-3 rounded-full ring-2 ring-white shadow-sm" style={{ backgroundColor: color }} />
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate font-body text-[13px] text-ink">{m.label}</p>
@@ -100,8 +99,8 @@ export default function RecentTransactions({ movements, categories, limit = 6, o
             <tbody>
               {rows.map((m, index) => {
                 const category = (categories || []).find((c) => c.id === m.categoryId);
-                const Icon = categoryIcon(category?.icon);
                 const delay = reduce ? 0 : intro ? 1.1 + index * 0.06 : index * 0.04;
+                const color = category?.color || (m.type === 'income' ? '#2F7D5B' : m.type.startsWith('savings') ? '#547D8C' : '#E96820');
                 return (
                   <motion.tr
                     key={m.id}
@@ -115,7 +114,7 @@ export default function RecentTransactions({ movements, categories, limit = 6, o
                     <td className="py-3 pr-3">
                       <div className="flex items-center gap-3">
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-paper-line bg-paper text-ink-muted transition-colors duration-300 group-hover:border-brand/40 group-hover:text-brand-deep" aria-hidden="true">
-                          <Icon className="h-4 w-4" />
+                          <span className="h-3 w-3 rounded-full ring-2 ring-white shadow-sm" style={{ backgroundColor: color }} />
                         </span>
                         <span className="truncate font-body text-[13px] text-ink">{m.label}</span>
                       </div>

@@ -51,7 +51,7 @@ export default function Assistant() {
         <section
           aria-label="Conversation"
           className="flex flex-col overflow-hidden rounded-2xl border border-paper-line bg-paper-soft"
-          style={{ height: Math.max(320, height - (window.innerWidth < 640 ? 285 : 250)) }}
+          style={{ height: Math.max(520, height - (window.innerWidth < 640 ? 150 : 130)) }}
         >
           {loading ? <div className="flex-1 animate-pulse bg-paper-line/30" /> : <ChatThread messages={messages} pending={pending} error={error} onPick={ask} />}
           <ChatComposer onSend={ask} busy={Boolean(pending) || loading} />

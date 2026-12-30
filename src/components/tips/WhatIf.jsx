@@ -13,7 +13,7 @@ export default function WhatIf({ averages, goal, remaining }) {
   const months = goal && monthly > 0 ? Math.ceil(remaining / monthly) : 0;
 
   return (
-    <section className="rounded-2xl border border-paper-line bg-paper-soft p-5">
+    <section className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft p-5">
       <h2 className="font-heading text-[16px] font-semibold text-ink">Et si je dépensais un peu moins ?</h2>
       <select aria-label="Catégorie à réduire" value={category.id} onChange={(e) => setCategoryId(e.target.value)} className={`mt-4 ${fieldClass}`}>
         {averages.map((c) => (

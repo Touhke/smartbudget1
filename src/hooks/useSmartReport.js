@@ -1,10 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
 
+/**
+ * @typedef {{ title: string, text: string, target?: string }} SmartReportSuggestion
+ * @typedef {{ income: number, expense: number, net: number, savings_in: number, savings_out?: number, budgets?: Array<Record<string, unknown>>, goals?: Array<Record<string, unknown>>, changes?: Array<Record<string, unknown>> }} SmartReportFigures
+ * @typedef {{ summary: string, changes?: string, suggestions: SmartReportSuggestion[] }} SmartReportNarrative
+ * @typedef {{ id: string, start: string, end: string, generated_at: string, data_version?: string, ai_used?: boolean, figures: SmartReportFigures, narrative: SmartReportNarrative }} SmartReport
+ * @typedef {{ key: string, report: SmartReport | null }} SmartReportState
+ * @param {{ start: string, end: string }} range
+ * @param {{ userId: string, today: string, version: string }} finance
+ * @returns {{ report: SmartReport | null, loading: boolean, stale: boolean, generating: boolean, error: string, empty: boolean, generate: () => Promise<void>, remove: () => Promise<void> }}
+ */
 /* Lit le bilan enregistré d'une période. L'IA n'est appelée que par generate(). */
 export default function useSmartReport({ start, end }, { userId, today, version }) {
   const key = `${start}_${end}`;
-  const [state, setState] = useState({ key: '', report: null });
+  const [state, setState] = useState(/** @type {SmartReportState} */ ({ key: '', report: null }));
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState('');
   const [empty, setEmpty] = useState(false);

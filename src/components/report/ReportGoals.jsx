@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { fmtDZD, fmtMonthLabel } from '@/lib/finance';
+import { goalProgressColor } from '@/components/dash/icons';
 import Bar from './Bar';
 
 const estimate = (g) => {
@@ -11,7 +12,7 @@ const estimate = (g) => {
 
 export default function ReportGoals({ goals }) {
   return (
-    <section className="h-full rounded-2xl border border-paper-line bg-paper-soft p-5">
+    <section className="sb-hover-card h-full rounded-2xl border border-paper-line bg-paper-soft p-5">
       <h3 className="font-heading text-[15px] font-semibold text-ink">
         <Link to="/objectifs" className="underline-offset-4 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand">Épargne</Link>
       </h3>
@@ -25,7 +26,7 @@ export default function ReportGoals({ goals }) {
                 {g.contributed < 0 ? '−' : '+'} {fmtDZD(Math.abs(g.contributed))} sur la période
               </span>
             </div>
-            <Bar pct={g.pct} delay={i * 0.07} className="bg-positive" />
+            <Bar pct={g.pct} delay={i * 0.07} color={goalProgressColor(g.pct)} />
             <p className="mt-1 font-body text-[11px] tabular-nums text-ink-muted">{fmtDZD(g.saved)} sur {fmtDZD(g.target)}, soit {g.pct} %</p>
             <p className="mt-1 font-body text-[12px] leading-relaxed text-ink-muted">{estimate(g)}</p>
           </li>

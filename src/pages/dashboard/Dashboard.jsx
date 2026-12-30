@@ -13,7 +13,7 @@ import TipCard from '@/components/dash/TipCard';
 import Reveal from '@/components/dash/Reveal';
 import SmartReportCard from '@/components/report/SmartReportCard';
 import { EASE } from '@/components/dash/motion';
-import { inRange } from '@/lib/finance';
+import { fmtMonthLabel, inRange } from '@/lib/finance';
 
 function Skeleton() {
   return (
@@ -117,7 +117,7 @@ export default function Dashboard() {
               onChanged={reload}
               intro={intro}
               limit={5}
-              title="Transactions du mois"
+              title={`Transactions · ${fmtMonthLabel(monthRange.start)}`}
             />
           </Reveal>
         </div>

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { motion, useReducedMotion } from 'framer-motion';
-import { dailySeries, fmtDZD, flowsInRange, isoLocal, monthlySeries, parseISO } from '@/lib/finance';
+import { dailySeries, fmtDZD, fmtMonthLabel, flowsInRange, isoLocal, monthlySeries, parseISO } from '@/lib/finance';
 
 const PERIODS = [
   { key: '7J', days: 7 },
@@ -63,12 +63,12 @@ export default function FinanceChart({ movements, today, intro, monthRange, comp
   }, [active, movements, today, scoped, monthRange]);
 
   return (
-    <div className="rounded-2xl border border-paper-line bg-paper-soft p-5">
+    <div className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-heading text-[15px] font-semibold tracking-tight text-ink">Évolution de vos finances</h2>
           <p className="mt-1 font-body text-[11px] text-ink-faint">
-            {scoped ? 'Revenus et dépenses du mois sélectionné' : 'Revenus et dépenses enregistrés'}
+            {scoped ? `Revenus et dépenses · ${fmtMonthLabel(monthRange.start)}` : 'Revenus et dépenses enregistrés'}
           </p>
         </div>
 

@@ -13,7 +13,7 @@ export default function NoSpendChallenge({ movements, range, today, hasActivity 
   const { days, best, free } = noSpendDays(movements, range, today);
 
   return (
-    <section className="rounded-2xl border border-paper-line bg-paper-soft p-5">
+    <section className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft p-5">
       <h2 className="font-heading text-[16px] font-semibold text-ink">Défi zéro dépense</h2>
       {hasActivity ? (
         <>

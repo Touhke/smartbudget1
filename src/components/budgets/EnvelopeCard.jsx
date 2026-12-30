@@ -1,19 +1,37 @@
 import React from 'react';
-import { Pencil, Shuffle } from 'lucide-react';
-import { categoryIcon } from '@/components/dash/icons';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Pencil, Shuffle, Trash2 } from 'lucide-react';
+import { budgetProgressColor } from '@/components/dash/icons';
 import { iconButton } from '@/components/dash/formStyles';
 import { fmtDZD } from '@/lib/finance';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
-export default function EnvelopeCard({ budget, usage, category, pace, donor, onEdit, onCover, busy }) {
-  const Icon = categoryIcon(category?.icon);
+export default function EnvelopeCard({ budget, usage, category, pace, donor, onEdit, onCover, onDelete, busy }) {
+  const reduce = useReducedMotion();
+  const accent = category?.color || '#8A8A8A';
   const pct = Math.round(usage.ratio * 100);
-  const progress = usage.exceeded ? 'bg-negative' : usage.alert ? 'bg-brand' : 'bg-positive';
+  const progressColor = budgetProgressColor(usage);
 
   return (
-    <article className="flex h-full flex-col rounded-xl border border-paper-line bg-paper-soft p-5 transition-[border-color,box-shadow] duration-300 hover:border-brand/40 hover:shadow-[0_12px_30px_-24px_rgba(23,23,23,0.3)]">
+    <motion.article
+      whileHover={reduce ? undefined : { y: -4 }}
+      transition={{ duration: 0.24 }}
+      className="sb-hover-card flex h-full flex-col overflow-hidden rounded-xl border border-t-2 border-paper-line bg-paper-soft p-5 shadow-[0_8px_24px_-22px_rgba(23,23,23,0.3)]"
+      style={{ borderTopColor: accent }}
+    >
       <div className="flex items-center gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand-deep">
-          <Icon className="h-4 w-4" aria-hidden="true" />
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-paper">
+          <span className="h-4 w-4 rounded-full ring-4 ring-white shadow-sm" style={{ backgroundColor: accent }} aria-hidden="true" />
         </span>
         <h3 className="min-w-0 flex-1 truncate font-heading text-[15px] font-semibold text-ink">
           {category?.name || 'Sans catégorie'}
@@ -21,6 +39,25 @@ export default function EnvelopeCard({ budget, usage, category, pace, donor, onE
         <button type="button" onClick={onEdit} className={iconButton} aria-label={`Modifier l'enveloppe ${category?.name || ''}`}>
           <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
         </button>
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <button type="button" disabled={busy} className={`${iconButton} hover:bg-negative/10 hover:text-negative`} aria-label={`Supprimer le budget ${category?.name || ''}`} title="Supprimer le budget">
+              <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </AlertDialogTrigger>
+          <AlertDialogContent className="border-paper-line bg-paper-soft">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="font-heading text-ink">Supprimer cette enveloppe ?</AlertDialogTitle>
+              <AlertDialogDescription className="font-body text-ink-muted">
+                Le budget {category?.name || 'Sans catégorie'} sera supprimé pour ce mois. Vos transactions resteront intactes.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>Annuler</AlertDialogCancel>
+              <AlertDialogAction onClick={onDelete} className="bg-negative text-white hover:bg-negative/90">Supprimer</AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
 
       <div className="mt-5 flex items-end justify-between gap-3">
@@ -34,7 +71,7 @@ export default function EnvelopeCard({ budget, usage, category, pace, donor, onE
       </div>
 
       <div className="mt-4 h-2 overflow-hidden rounded-full bg-paper-line" role="progressbar" aria-label={`Utilisation du budget ${category?.name || ''}`} aria-valuenow={Math.min(100, pct)} aria-valuemin={0} aria-valuemax={100}>
-        <div className={`h-full rounded-full transition-[width] duration-500 ${progress}`} style={{ width: `${Math.min(100, pct)}%` }} />
+        <div className="h-full rounded-full transition-[width] duration-500" style={{ width: `${Math.min(100, pct)}%`, backgroundColor: progressColor }} />
       </div>
       <p className="mt-2 font-body text-[12px] text-ink-muted">{fmtDZD(usage.spent)} dépensés sur {fmtDZD(budget.limit)}</p>
       {pace && !usage.exceeded && (
@@ -53,6 +90,6 @@ export default function EnvelopeCard({ budget, usage, category, pace, donor, onE
           Couvrir avec l'enveloppe {donor.name}
         </button>
       )}
-    </article>
+    </motion.article>
   );
 }

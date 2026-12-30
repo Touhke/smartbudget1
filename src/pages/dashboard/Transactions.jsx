@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
+import { RotateCcw, SlidersHorizontal } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
 import PageHeader from '@/components/dash/PageHeader';
@@ -9,6 +10,7 @@ import Reveal from '@/components/dash/Reveal';
 import QuickEntry from '@/components/transactions/QuickEntry';
 import DayJournal from '@/components/transactions/DayJournal';
 import EditTransactionDialog from '@/components/transactions/EditTransactionDialog';
+import { fieldClass } from '@/components/dash/formStyles';
 import { fmtDZD, fmtMonthLabel, inRange, validateMovement } from '@/lib/finance';
 
 const FILTERS = [
@@ -25,6 +27,11 @@ export default function Transactions() {
   const [params] = useSearchParams();
   const q = params.get('q') || '';
   const [filter, setFilter] = useState('all');
+  const [categoryId, setCategoryId] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [minAmount, setMinAmount] = useState('');
+  const [maxAmount, setMaxAmount] = useState('');
   const [found, setFound] = useState(null);
   const [editing, setEditing] = useState(null);
   const [busyId, setBusyId] = useState('');
@@ -44,9 +51,19 @@ export default function Transactions() {
     };
   }, [q, movements, userId]);
 
-  const base = q ? found ?? [] : movements.filter((m) => inRange(m.date, monthRange));
+  const base = q
+    ? found ?? []
+    : movements.filter((m) => (dateFrom || dateTo ? true : inRange(m.date, monthRange)));
   const types = FILTERS.find((f) => f.key === filter).types;
-  const rows = types ? base.filter((m) => types.includes(m.type)) : base;
+  const rows = base.filter((movement) => {
+    if (types && !types.includes(movement.type)) return false;
+    if (categoryId && movement.categoryId !== categoryId) return false;
+    if (dateFrom && movement.date < dateFrom) return false;
+    if (dateTo && movement.date > dateTo) return false;
+    if (minAmount !== '' && Number(movement.amount) < Number(minAmount)) return false;
+    if (maxAmount !== '' && Number(movement.amount) > Number(maxAmount)) return false;
+    return true;
+  });
 
   const act = async (movement, action, title) => {
     setBusyId(movement.id);
@@ -73,7 +90,15 @@ export default function Transactions() {
     act(m, () => base44.entities.Movement.create(draft), "Refaite à la date d'aujourd'hui");
   };
 
-  const scope = q ? `pour « ${q} »` : `en ${fmtMonthLabel(monthRange.start)}`;
+  const scope = q ? `pour « ${q} »` : dateFrom || dateTo ? 'dans la période choisie' : `en ${fmtMonthLabel(monthRange.start)}`;
+  const clearFilters = () => {
+    setCategoryId('');
+    setDateFrom('');
+    setDateTo('');
+    setMinAmount('');
+    setMaxAmount('');
+    setFilter('all');
+  };
 
   return (
     <div className="space-y-5">
@@ -90,7 +115,38 @@ export default function Transactions() {
           </Reveal>
 
           <div className="min-w-0 space-y-3">
-              <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-lg border border-paper-line bg-paper-soft p-1">
+              <div className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft p-3 sm:p-4">
+                <div className="mb-3 flex items-center gap-2 text-ink-muted">
+                  <SlidersHorizontal className="h-3.5 w-3.5 text-brand-deep" aria-hidden="true" />
+                  <span className="font-heading text-[10px] uppercase tracking-[0.18em]">Filtrer les opérations</span>
+                </div>
+                <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-5">
+                  <label className="block">
+                    <span className="mb-1 block font-body text-[10px] text-ink-muted">Du</span>
+                    <input type="date" value={dateFrom} max={dateTo || undefined} onChange={(event) => setDateFrom(event.target.value)} className={fieldClass} />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block font-body text-[10px] text-ink-muted">Au</span>
+                    <input type="date" value={dateTo} min={dateFrom || undefined} onChange={(event) => setDateTo(event.target.value)} className={fieldClass} />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block font-body text-[10px] text-ink-muted">Catégorie</span>
+                    <select value={categoryId} onChange={(event) => setCategoryId(event.target.value)} className={fieldClass}>
+                      <option value="">Toutes les catégories</option>
+                      {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+                    </select>
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block font-body text-[10px] text-ink-muted">Montant min. (DA)</span>
+                    <input type="number" min="0" value={minAmount} onChange={(event) => setMinAmount(event.target.value)} placeholder="0" className={fieldClass} />
+                  </label>
+                  <label className="block">
+                    <span className="mb-1 block font-body text-[10px] text-ink-muted">Montant max. (DA)</span>
+                    <input type="number" min={minAmount || 0} value={maxAmount} onChange={(event) => setMaxAmount(event.target.value)} placeholder="Sans limite" className={fieldClass} />
+                  </label>
+                </div>
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex w-fit max-w-full flex-wrap gap-1 rounded-lg border border-paper-line bg-paper p-1">
                 {FILTERS.map((f) => (
                   <button
                     key={f.key}
@@ -107,6 +163,12 @@ export default function Transactions() {
                     <span className="relative z-10">{f.label}</span>
                   </button>
                 ))}
+                  </div>
+                  <button type="button" onClick={clearFilters} className="inline-flex items-center gap-1.5 rounded-md px-2 py-1.5 font-body text-[11px] text-ink-muted transition-colors hover:bg-brand/10 hover:text-brand-ink">
+                    <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                    Réinitialiser
+                  </button>
+                </div>
               </div>
               <DayJournal
                 rows={rows}

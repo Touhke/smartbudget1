@@ -10,6 +10,7 @@ export default function BudgetPulse({ limit, spent, pace }) {
   const pct = limit > 0 ? (spent / limit) * 100 : 0;
   const remaining = limit - spent;
   const elapsed = pace ? pace.elapsed * 100 : null;
+  const tone = remaining < 0 ? '#C7473A' : pct >= 80 ? '#E96820' : pct >= 50 ? '#D0A323' : '#2F7D5B';
 
   let verdict = remaining < 0 ? 'Le budget total est dépassé.' : 'Le mois se termine dans le budget.';
   if (pace && remaining >= 0) {
@@ -17,11 +18,11 @@ export default function BudgetPulse({ limit, spent, pace }) {
   }
 
   return (
-    <section className="rounded-xl border border-paper-line bg-paper-soft p-5 text-ink sm:p-6">
+    <section className="sb-hover-card rounded-xl border border-paper-line bg-paper-soft p-5 text-ink sm:p-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-body text-[12px] text-ink-muted">{remaining < 0 ? 'Dépassement total' : 'Encore disponible dans vos enveloppes'}</p>
-          <p className={`mt-1 font-heading text-[2rem] font-semibold leading-none tabular-nums sm:text-[2.5rem] ${remaining < 0 ? 'text-negative' : 'text-brand-deep'}`}>
+          <p className="mt-1 font-heading text-[2rem] font-semibold leading-none tabular-nums sm:text-[2.5rem]" style={{ color: tone }}>
             <CountUp value={Math.abs(remaining)} format={(v) => fmtDZD(v)} />
           </p>
         </div>
@@ -30,7 +31,8 @@ export default function BudgetPulse({ limit, spent, pace }) {
       <div className="relative mt-6 pb-6">
         <div className="h-3 overflow-hidden rounded-full bg-paper-line">
           <motion.div
-            className={`h-full rounded-full ${remaining < 0 ? 'bg-negative' : 'bg-brand'}`}
+            className="h-full rounded-full"
+            style={{ backgroundColor: tone }}
             initial={reduce ? false : { width: 0 }}
             animate={{ width: `${Math.min(100, pct)}%` }}
             transition={{ duration: 0.9, ease: EASE }}

@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowDownRight, ArrowUpRight, PiggyBank, Wallet } from 'lucide-react';
-import { derive, flowsInRange, fmtDZD, monthRangeBefore } from '@/lib/finance';
+import { derive, flowsInRange, fmtDZD, fmtMonthLabel, monthRangeBefore } from '@/lib/finance';
 import CountUp from './CountUp';
 import { staggerParent, riseItem } from './motion';
 
@@ -45,22 +45,18 @@ function Trend({ trend }) {
   );
 }
 
-function Card({ title, caption, value, icon: Icon, tone = 'light', trend, delay = 0, reduce }) {
+function Card({ title, caption, value, icon: Icon, tone = 'light', accent = '#E96820', trend, delay = 0, reduce }) {
   const featured = tone === 'featured';
   return (
-    <motion.div variants={riseItem(16, 0.5)} whileHover={reduce ? undefined : { y: -4 }} className="group relative">
+    <motion.div variants={riseItem(16, 0.5)} whileHover={reduce ? undefined : { y: -5, scale: 1.012 }} transition={{ duration: 0.22 }} className="group relative">
       <div
-        className={`relative h-full overflow-hidden rounded-2xl border p-5 transition-[border-color,box-shadow] duration-300 ${
+        className={`relative h-full overflow-hidden rounded-xl border border-t-2 p-5 transition-[border-color,box-shadow] duration-300 ${
           featured
             ? 'border-brand/25 bg-brand/10 group-hover:border-brand/45 group-hover:shadow-[0_16px_34px_-26px_rgba(255,120,31,0.55)]'
-            : 'border-paper-line bg-paper-soft group-hover:border-brand/40 group-hover:shadow-[0_16px_34px_-26px_rgba(23,23,23,0.24)]'
+            : 'border-paper-line bg-paper-soft group-hover:border-brand/35 group-hover:shadow-[0_16px_34px_-26px_rgba(23,23,23,0.24)]'
         }`}
+        style={{ borderTopColor: accent }}
       >
-        <span
-          aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-[2px] origin-left scale-x-0 bg-brand transition-transform duration-500 group-hover:scale-x-100"
-        />
-
         <div className="flex items-start justify-between">
           <p
             className="font-heading text-[10px] uppercase tracking-[0.22em] text-ink-faint"
@@ -68,9 +64,10 @@ function Card({ title, caption, value, icon: Icon, tone = 'light', trend, delay 
             {title}
           </p>
           <span
-            className={`flex h-8 w-8 items-center justify-center rounded-lg border transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-105 ${
-              featured ? 'border-brand/25 bg-paper-soft/70 text-brand-deep' : 'border-paper-line text-ink-muted group-hover:border-brand/40 group-hover:text-brand-deep'
+            className={`flex h-8 w-8 items-center justify-center rounded-lg border bg-paper-soft/70 transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110 ${
+              featured ? 'border-brand/25' : 'border-paper-line'
             }`}
+            style={{ color: accent }}
           >
             <Icon className="h-4 w-4" aria-hidden="true" />
           </span>
@@ -100,10 +97,10 @@ export default function StatCards({ totals, month, movements, monthRange, intro 
       initial={reduce ? false : 'hidden'}
       animate="show"
     >
-      <Card reduce={reduce} title="Solde disponible" caption="Solde courant, toutes opérations" value={totals.available} icon={Wallet} tone="featured" trend={trends.available} delay={0.1} />
-      <Card reduce={reduce} title="Revenus du mois" caption="Encaissé depuis le 1er" value={month.income} icon={ArrowUpRight} trend={trends.income} delay={0.25} />
-      <Card reduce={reduce} title="Dépenses du mois" caption="Débité depuis le 1er" value={month.expense} icon={ArrowDownRight} trend={trends.expense} delay={0.4} />
-      <Card reduce={reduce} title="Épargne réservée" caption="Affectée à vos objectifs" value={totals.savings} icon={PiggyBank} trend={trends.savings} delay={0.55} />
+      <Card reduce={reduce} title="Solde disponible" caption="Solde courant, toutes opérations" value={totals.available} icon={Wallet} tone="featured" accent="#E96820" trend={trends.available} delay={0.1} />
+      <Card reduce={reduce} title={`Revenus · ${fmtMonthLabel(monthRange.start)}`} caption="Encaissé pendant la période" value={month.income} icon={ArrowUpRight} accent="#2F7D5B" trend={trends.income} delay={0.25} />
+      <Card reduce={reduce} title={`Dépenses · ${fmtMonthLabel(monthRange.start)}`} caption="Débité pendant la période" value={month.expense} icon={ArrowDownRight} accent="#B4553C" trend={trends.expense} delay={0.4} />
+      <Card reduce={reduce} title="Épargne réservée" caption="Affectée à vos objectifs" value={totals.savings} icon={PiggyBank} accent="#476B9E" trend={trends.savings} delay={0.55} />
     </motion.div>
   );
 }

@@ -88,7 +88,7 @@ export default function Budgets() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Budgets" subtitle={`Vos enveloppes ${ofMonth(monthLabel)}. Le billet s'enfonce à mesure que vous dépensez.`}>
+      <PageHeader title="Budgets" subtitle={`Vos enveloppes ${ofMonth(monthLabel)}. Suivez les dépenses et le montant disponible dans chaque catégorie.`}>
         {!loading && (
           <button type="button" className={brandButton} onClick={() => setEditing('new')}>
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -125,7 +125,7 @@ export default function Budgets() {
               pace={pace}
             />
           </Reveal>
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {rows.map((row, index) => {
               const donor = donorFor(row);
               return (
@@ -137,6 +137,7 @@ export default function Budgets() {
                     donor={donor && { name: donor.category?.name || 'Sans catégorie' }}
                     onEdit={() => setEditing(row.budget)}
                     onCover={() => cover(row, donor)}
+                    onDelete={() => run(() => base44.entities.Budget.delete(row.budget.id), 'Enveloppe supprimée', `${row.category?.name || 'Sans catégorie'} retirée du budget ${monthLabel}.`)}
                   />
                 </Reveal>
               );

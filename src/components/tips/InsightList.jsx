@@ -11,7 +11,7 @@ const TONES = {
 
 export default function InsightList({ insights }) {
   return (
-    <section className="rounded-2xl border border-paper-line bg-paper-soft p-5">
+    <section className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft p-5">
       <h2 className="font-heading text-[16px] font-semibold text-ink">Ce que disent vos chiffres</h2>
       <ul className="mt-2 divide-y divide-paper-line">
         {insights.map((item) => {

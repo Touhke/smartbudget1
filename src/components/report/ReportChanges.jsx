@@ -8,7 +8,7 @@ export default function ReportChanges({ figures, text }) {
   const max = Math.max(1, ...rows.flatMap((c) => [c.total, c.previous]));
 
   return (
-    <section className="h-full rounded-2xl border border-paper-line bg-paper-soft p-5">
+    <section className="sb-hover-card h-full rounded-2xl border border-paper-line bg-paper-soft p-5">
       <h3 className="font-heading text-[15px] font-semibold text-ink">Ce qui a changé</h3>
       <p className="mt-2 font-body text-[13px] leading-relaxed text-ink-muted">{text}</p>
       {rows.length > 0 && (

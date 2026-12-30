@@ -1,17 +1,18 @@
 import React, { useMemo, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { useOutletContext } from 'react-router-dom';
 import { Pencil, Plus } from 'lucide-react';
 import { brandButton, iconButton } from '@/components/dash/formStyles';
 import CategoryDialog from '@/components/dash/CategoryDialog';
 import PageHeader from '@/components/dash/PageHeader';
 import Reveal from '@/components/dash/Reveal';
-import { categoryIcon } from '@/components/dash/icons';
 import { expenseByCategory, fmtDZD } from '@/lib/finance';
 
 export default function Categories() {
   const { finance } = useOutletContext();
   const { categories, movements, budgets, monthRange, loading, reload } = finance;
   const [editing, setEditing] = useState(null);
+  const reduce = useReducedMotion();
 
   const { usage, totalSpent, counts } = useMemo(() => {
     const map = new Map();
@@ -58,16 +59,17 @@ export default function Categories() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {categories.map((category, index) => {
-            const Icon = categoryIcon(category.icon);
             const total = usage.get(category.id) || 0;
             return (
               <Reveal key={category.id} delay={index * 0.05} y={14}>
-                <div className="group flex items-center gap-3 rounded-2xl border border-paper-line bg-paper-soft p-4 transition-colors duration-300 hover:border-brand/45">
-                  <span
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-paper-line transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105"
-                    style={{ color: category.color || '#8A8A8A' }}
-                  >
-                    <Icon className="h-4 w-4" aria-hidden="true" />
+                <motion.div
+                  whileHover={reduce ? undefined : { y: -4 }}
+                  transition={{ duration: 0.24 }}
+                  className="group relative flex items-center gap-3 overflow-hidden rounded-xl border border-t-2 border-paper-line bg-paper-soft p-4 shadow-[0_8px_24px_-22px_rgba(23,23,23,0.3)]"
+                  style={{ borderTopColor: category.color || '#8A8A8A' }}
+                >
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-paper">
+                    <span className="h-3.5 w-3.5 rounded-full ring-2 ring-white shadow-sm" style={{ backgroundColor: category.color || '#8A8A8A' }} aria-hidden="true" />
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-body text-[13px] text-ink">{category.name}</p>
@@ -86,7 +88,7 @@ export default function Categories() {
                   <button type="button" onClick={() => setEditing(category)} className={iconButton} aria-label={`Modifier ${category.name}`}>
                     <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                   </button>
-                </div>
+                </motion.div>
               </Reveal>
             );
           })}

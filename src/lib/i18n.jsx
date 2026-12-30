@@ -98,8 +98,8 @@ const fr = {
       },
       {
         id: 'assistant',
-        title: 'Un assistant qui connaît vos chiffres',
-        text: 'Posez vos questions sur les dépenses, les budgets ou vos objectifs et obtenez une réponse reliée à vos données.',
+        title: 'Une assistance IA pour vos finances',
+        text: 'Posez vos questions sur les dépenses, les budgets ou vos objectifs et obtenez une réponse de l’assistant IA, reliée à vos données.',
         points: [
           'Les montants sont calculés depuis vos opérations et vos périodes choisies.',
           'L’assistant consulte vos données sans modifier vos transactions ni vos budgets.',
@@ -294,8 +294,8 @@ const en = {
       },
       {
         id: 'assistant',
-        title: 'An assistant grounded in your numbers',
-        text: 'Ask about spending, budgets or savings goals and get answers tied to your own data.',
+        title: 'AI assistance for your finances',
+        text: 'Ask about spending, budgets or savings goals and get answers from an AI assistant grounded in your own data.',
         points: [
           'Amounts are calculated from your transactions and selected periods.',
           'The assistant can read your data but cannot change transactions or budgets.',
