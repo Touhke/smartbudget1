@@ -1,0 +1,226 @@
+import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { Loader2, Plus } from 'lucide-react';
+import { base44 } from '@/api/base44Client';
+import { useToast } from '@/components/ui/use-toast';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { fmtDZD, isoLocal, toAmount, validateMovement } from '@/lib/finance';
+import { EASE } from './motion';
+
+const TYPES = [
+  { key: 'expense', label: 'Dépense' },
+  { key: 'income', label: 'Revenu' },
+  { key: 'savings_in', label: "Vers l'épargne" },
+];
+
+const fieldClass =
+  'w-full rounded-lg border border-paper-line bg-paper px-3 py-2 font-body text-[13px] text-ink outline-none transition-[border-color,box-shadow] duration-300 placeholder:text-ink-faint focus:border-brand/60 focus:ring-2 focus:ring-brand/20';
+
+export default function AddTransactionButton({ movements = [], categories = [], goals = [], onSaved, variant = 'solid' }) {
+  const reduce = useReducedMotion();
+  const { toast } = useToast();
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+  const [form, setForm] = useState({
+    type: 'expense',
+    label: '',
+    amount: '',
+    categoryId: '',
+    goalId: '',
+    date: isoLocal(new Date()),
+  });
+
+  const options = categories.filter((c) => c.kind === (form.type === 'income' ? 'income' : 'expense'));
+
+  const set = (patch) => setForm((f) => ({ ...f, ...patch }));
+
+  const reset = () =>
+    setForm({ type: 'expense', label: '', amount: '', categoryId: '', goalId: '', date: isoLocal(new Date()) });
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (saving) return;
+    setError('');
+
+    const draft = {
+      type: form.type,
+      amount: form.amount,
+      date: form.date,
+      categoryId: form.type === 'savings_in' ? undefined : form.categoryId || undefined,
+      goalId: form.type === 'savings_in' ? form.goalId || undefined : undefined,
+      source: 'account',
+    };
+
+    const check = validateMovement(movements, 0, draft, goals);
+    if (!check.ok) {
+      setError(check.reason);
+      return;
+    }
+
+    const amount = toAmount(form.amount);
+    const fallback = form.type === 'savings_in' ? 'Transfert vers épargne' : form.type === 'income' ? 'Revenu' : 'Dépense';
+    const category = categories.find((c) => c.id === form.categoryId);
+    const goal = goals.find((g) => g.id === form.goalId);
+
+    setSaving(true);
+    try {
+      await base44.entities.Movement.create({
+        label: form.label.trim() || goal?.name || category?.name || fallback,
+        amount,
+        type: form.type,
+        source: 'account',
+        date: form.date,
+        ...(form.type === 'savings_in' ? { goalId: form.goalId } : { categoryId: form.categoryId }),
+      });
+      await onSaved?.();
+      toast({ title: 'Transaction enregistrée', description: `${fmtDZD(amount)} · ${form.date}` });
+      reset();
+      setOpen(false);
+    } catch {
+      setError("L'enregistrement a échoué. Réessayez dans un instant.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <>
+      <motion.button
+        type="button"
+        onClick={() => setOpen(true)}
+        whileHover={reduce ? undefined : { y: -2 }}
+        whileTap={reduce ? undefined : { y: 0, scale: 0.985 }}
+        transition={{ duration: 0.2, ease: EASE }}
+        className={
+          variant === 'solid'
+            ? 'group inline-flex items-center gap-2 rounded-lg bg-brand px-3.5 py-2.5 font-heading text-[12px] font-semibold text-graphite outline-none transition-[background-color,box-shadow] duration-300 hover:bg-brand-soft hover:shadow-[0_12px_28px_-16px_rgba(255,120,31,0.9)] focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2'
+            : 'group inline-flex items-center gap-2 rounded-lg border border-paper-line px-3.5 py-2.5 font-heading text-[12px] text-ink outline-none transition-colors duration-300 hover:border-brand/45 focus-visible:ring-2 focus-visible:ring-brand'
+        }
+      >
+        <Plus className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-90" aria-hidden="true" />
+        Ajouter une transaction
+      </motion.button>
+
+      <Dialog open={open} onOpenChange={(v) => !saving && setOpen(v)}>
+        <DialogContent className="border-paper-line bg-paper-soft sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-heading text-[17px] tracking-tight text-ink">Nouvelle transaction</DialogTitle>
+            <DialogDescription className="font-body text-[12px] text-ink-muted">
+              Vérifiée par les règles de votre solde avant enregistrement.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={submit} className="mt-2 space-y-4">
+            <div className="flex gap-1 rounded-lg border border-paper-line bg-paper p-1">
+              {TYPES.map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => set({ type: t.key, categoryId: '', goalId: '' })}
+                  className={`relative flex-1 rounded-md px-2 py-1.5 font-heading text-[10px] uppercase tracking-[0.12em] outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-brand ${
+                    form.type === t.key ? 'text-graphite' : 'text-ink-faint hover:text-ink'
+                  }`}
+                >
+                  {form.type === t.key && (
+                    <motion.span
+                      layoutId="sb-tx-type"
+                      className="absolute inset-0 rounded-md bg-brand"
+                      transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                    />
+                  )}
+                  <span className="relative z-10">{t.label}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className="mb-1.5 block font-body text-[11px] text-ink-muted">Montant (DA)</span>
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  required
+                  autoFocus
+                  value={form.amount}
+                  onChange={(e) => set({ amount: e.target.value })}
+                  placeholder="0"
+                  className={fieldClass}
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1.5 block font-body text-[11px] text-ink-muted">Date</span>
+                <input
+                  type="date"
+                  required
+                  value={form.date}
+                  onChange={(e) => set({ date: e.target.value })}
+                  className={fieldClass}
+                />
+              </label>
+            </div>
+
+            {form.type === 'savings_in' ? (
+              <label className="block">
+                <span className="mb-1.5 block font-body text-[11px] text-ink-muted">Objectif</span>
+                <select value={form.goalId} onChange={(e) => set({ goalId: e.target.value })} className={fieldClass}>
+                  <option value="">Choisir un objectif</option>
+                  {goals.map((g) => (
+                    <option key={g.id} value={g.id}>
+                      {g.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ) : (
+              <label className="block">
+                <span className="mb-1.5 block font-body text-[11px] text-ink-muted">Catégorie</span>
+                <select value={form.categoryId} onChange={(e) => set({ categoryId: e.target.value })} className={fieldClass}>
+                  <option value="">Choisir une catégorie</option>
+                  {options.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+
+            <label className="block">
+              <span className="mb-1.5 block font-body text-[11px] text-ink-muted">Libellé (optionnel)</span>
+              <input
+                type="text"
+                value={form.label}
+                onChange={(e) => set({ label: e.target.value })}
+                placeholder="Courses, salaire, loyer…"
+                className={fieldClass}
+              />
+            </label>
+
+            {error && <p className="font-body text-[11px] leading-relaxed text-negative">{error}</p>}
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setOpen(false)}
+                disabled={saving}
+                className="rounded-lg px-3 py-2 font-body text-[12px] text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50"
+              >
+                Annuler
+              </button>
+              <motion.button
+                type="submit"
+                disabled={saving}
+                whileTap={reduce || saving ? undefined : { scale: 0.985 }}
+                className="inline-flex items-center gap-2 rounded-lg bg-graphite px-4 py-2 font-heading text-[12px] font-semibold text-ondark outline-none transition-colors duration-300 hover:bg-graphite-soft focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-60"
+              >
+                {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
+                {saving ? 'Enregistrement…' : 'Enregistrer'}
+              </motion.button>
+            </div>
+          </form>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

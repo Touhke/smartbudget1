@@ -1,0 +1,56 @@
+{
+  "name": "SmartReport",
+  "type": "object",
+  "properties": {
+    "start": {
+      "type": "string",
+      "format": "date"
+    },
+    "end": {
+      "type": "string",
+      "format": "date"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "as_of": {
+      "type": "string",
+      "format": "date"
+    },
+    "data_version": {
+      "type": "string",
+      "description": "Empreinte des donn\u00e9es utilis\u00e9es pour le bilan"
+    },
+    "ai_used": {
+      "type": "boolean",
+      "default": false
+    },
+    "figures": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "narrative": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "required": [
+    "start",
+    "end",
+    "generated_at"
+  ],
+  "rls": {
+    "read": {
+      "created_by_id": "{{user.id}}"
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

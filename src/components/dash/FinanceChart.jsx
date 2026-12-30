@@ -1,0 +1,171 @@
+import React, { useMemo, useState } from 'react';
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { motion, useReducedMotion } from 'framer-motion';
+import { dailySeries, fmtDZD, flowsInRange, isoLocal, monthlySeries, parseISO } from '@/lib/finance';
+
+const PERIODS = [
+  { key: '7J', days: 7 },
+  { key: '30J', days: 30 },
+  { key: '3M', months: 3 },
+  { key: '6M', months: 6 },
+  { key: '1A', months: 12 },
+];
+
+function ChartTooltip({ active, payload, label }) {
+  if (!active || !payload || !payload.length) return null;
+  return (
+    <div className="rounded-xl border border-paper-line bg-paper-soft px-3 py-2 shadow-md">
+      <p className="font-heading text-[10px] uppercase tracking-[0.2em] text-ink-faint">{label}</p>
+      {payload.map((entry) => (
+        <p key={entry.dataKey} className="mt-1 flex items-center gap-2 font-body text-[12px] text-ink">
+          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: entry.stroke }} aria-hidden="true" />
+          <span className="text-ink-muted">{entry.dataKey === 'income' ? 'Revenus' : 'Dépenses'}</span>
+          <span className="ml-auto font-heading">{fmtDZD(entry.value)}</span>
+        </p>
+      ))}
+    </div>
+  );
+}
+
+export default function FinanceChart({ movements, today, intro, monthRange }) {
+  const reduce = useReducedMotion();
+  const [period, setPeriod] = useState('30J');
+  const active = PERIODS.find((p) => p.key === period) || PERIODS[1];
+
+  // En mode « mois sélectionné » (dashboard), on dessine le mois jour par jour
+  // et on masque les raccourcis 7J/30J/... Sinon on garde les plages glissantes.
+  const scoped = Boolean(monthRange);
+
+  const series = useMemo(() => {
+    if (scoped) {
+      return dailySeries(movements, monthRange);
+    }
+    if (active.days) {
+      const base = parseISO(today);
+      const rows = [];
+      for (let i = active.days - 1; i >= 0; i -= 1) {
+        const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - i);
+        const iso = isoLocal(d);
+        const flows = flowsInRange(movements, { start: iso, end: iso });
+        rows.push({
+          label: d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }),
+          income: flows.income,
+          expense: flows.expense,
+        });
+      }
+      return rows;
+    }
+    return monthlySeries(movements, 0, active.months, today).map((r) => ({
+      label: r.label,
+      income: r.income,
+      expense: r.expense,
+    }));
+  }, [active, movements, today, scoped, monthRange]);
+
+  return (
+    <div className="rounded-2xl border border-paper-line bg-paper-soft p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="font-heading text-[15px] font-semibold tracking-tight text-ink">Évolution de vos finances</h2>
+          <p className="mt-1 font-body text-[11px] text-ink-faint">
+            {scoped ? 'Revenus et dépenses du mois sélectionné' : 'Revenus et dépenses enregistrés'}
+          </p>
+        </div>
+
+        <div className={`flex items-center gap-1 rounded-lg border border-paper-line bg-paper p-1 ${scoped ? 'hidden' : ''}`}>
+          {PERIODS.map((p) => (
+            <button
+              key={p.key}
+              type="button"
+              onClick={() => setPeriod(p.key)}
+              className={`relative rounded-md px-2.5 py-1 font-heading text-[10px] uppercase tracking-[0.12em] outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-brand ${
+                period === p.key ? 'text-graphite' : 'text-ink-faint hover:text-ink'
+              }`}
+              aria-pressed={period === p.key}
+            >
+              {period === p.key && (
+                <motion.span
+                  layoutId="sb-period-indicator"
+                  className="absolute inset-0 rounded-md bg-brand"
+                  transition={{ type: 'spring', stiffness: 400, damping: 32 }}
+                />
+              )}
+              <span className="relative z-10">{p.key}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <motion.div
+        className="mt-4 h-[260px] w-full"
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5, delay: reduce ? 0 : intro ? 1 : 0.1 }}
+      >
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={series} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
+            <CartesianGrid stroke="#E7E2D9" strokeDasharray="3 4" vertical={false} />
+            <XAxis
+              dataKey="label"
+              tick={{ fill: '#8C877E', fontSize: 10 }}
+              axisLine={false}
+              tickLine={false}
+              interval="preserveStartEnd"
+              minTickGap={24}
+            />
+            <YAxis
+              tick={{ fill: '#8C877E', fontSize: 10 }}
+              axisLine={false}
+              tickLine={false}
+              tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : v)}
+            />
+            <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#171717', strokeDasharray: '4 4' }} />
+            <Area
+              type="monotone"
+              dataKey="income"
+              stroke="#2F7D5B"
+              strokeWidth={2}
+              fill="#2F7D5B"
+              fillOpacity={0.08}
+              dot={false}
+              activeDot={{ r: 4, strokeWidth: 2, stroke: '#F9F7F2' }}
+              isAnimationActive={!reduce}
+              animationDuration={900}
+              animationBegin={reduce ? 0 : intro ? 500 : 0}
+            />
+            <Area
+              type="monotone"
+              dataKey="expense"
+              stroke="#FF781F"
+              strokeWidth={2}
+              fill="#FF781F"
+              fillOpacity={0.1}
+              dot={false}
+              activeDot={{ r: 4, strokeWidth: 2, stroke: '#F9F7F2' }}
+              isAnimationActive={!reduce}
+              animationDuration={900}
+              animationBegin={reduce ? 0 : intro ? 620 : 80}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </motion.div>
+
+      <motion.div
+        className="mt-2 flex items-center gap-5"
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.4, delay: reduce ? 0 : intro ? 1.35 : 0.35 }}
+      >
+        {[
+          { label: 'Revenus', color: '#2F7D5B' },
+          { label: 'Dépenses', color: '#FF781F' },
+        ].map((l) => (
+          <span key={l.label} className="flex items-center gap-2 font-body text-[11px] text-ink-muted">
+            <span className="h-2 w-2 rounded-full" style={{ backgroundColor: l.color }} aria-hidden="true" />
+            {l.label}
+          </span>
+        ))}
+      </motion.div>
+    </div>
+  );
+}

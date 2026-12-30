@@ -1,0 +1,88 @@
+{
+  "name": "Movement",
+  "type": "object",
+  "properties": {
+    "label": {
+      "type": "string",
+      "description": "Libell\u00e9 de l'op\u00e9ration"
+    },
+    "amount": {
+      "type": "number",
+      "description": "Montant en dinars, toujours positif"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "income",
+        "expense",
+        "savings_in",
+        "savings_out"
+      ],
+      "default": "expense"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "account",
+        "savings"
+      ],
+      "default": "account",
+      "description": "Compte courant ou \u00e9pargne affect\u00e9e"
+    },
+    "categoryId": {
+      "type": "string"
+    },
+    "goalId": {
+      "type": "string"
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "label",
+    "amount",
+    "type",
+    "date"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

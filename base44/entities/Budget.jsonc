@@ -1,0 +1,65 @@
+{
+  "name": "Budget",
+  "type": "object",
+  "properties": {
+    "categoryId": {
+      "type": "string"
+    },
+    "limit": {
+      "type": "number"
+    },
+    "month": {
+      "type": "string",
+      "description": "Mois budg\u00e9t\u00e9 au format AAAA-MM"
+    },
+    "alertAt": {
+      "type": "number",
+      "default": 80,
+      "description": "Seuil d'alerte en pourcentage"
+    }
+  },
+  "required": [
+    "categoryId",
+    "limit",
+    "month"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {},
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}
