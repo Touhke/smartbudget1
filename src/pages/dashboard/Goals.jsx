@@ -41,6 +41,10 @@ export default function Goals() {
         <div className="rounded-2xl border border-paper-line bg-paper-soft px-6 py-12 text-center">
           <h2 className="font-heading text-[18px] font-semibold text-ink">{t('Quel est votre prochain projet ?')}</h2>
           <p className="mt-2 font-body text-[13px] text-ink-muted">{t('Créez un objectif pour commencer à lui réserver de l’argent.')}</p>
+          <button type="button" className={`mt-5 ${brandButton}`} onClick={() => setEditing('new')}>
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            {t('Créer un objectif')}
+          </button>
         </div>
       ) : (
         <>

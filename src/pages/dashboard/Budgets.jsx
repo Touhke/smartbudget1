@@ -112,6 +112,10 @@ export default function Budgets() {
           <p className="mx-auto mt-2 max-w-md font-body text-[13px] leading-relaxed text-ink-muted">
             {t('Répartissez votre argent par catégorie pour savoir combien vous pouvez dépenser chaque jour.')}
           </p>
+          <button type="button" onClick={() => setEditing('new')} className={`mt-5 ${brandButton}`}>
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            {t('Créer une première enveloppe')}
+          </button>
           {previousMonth && (
             <button type="button" disabled={busy} onClick={copyPrevious} className={`mt-5 ${lineButton}`}>
               <Copy className="h-3.5 w-3.5" aria-hidden="true" />

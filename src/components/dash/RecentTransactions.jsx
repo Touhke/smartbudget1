@@ -43,7 +43,10 @@ export default function RecentTransactions({ movements, categories, limit = 6, o
       </div>
 
       {rows.length === 0 && (
-        <p className="py-8 text-center font-body text-[12px] text-ink-faint">{t('Aucune opération pour le moment.')}</p>
+        <div className="py-6 text-center">
+          <p className="font-body text-[12px] text-ink-faint">{t('Aucune opération pour le moment.')}</p>
+          <Link to="/transactions" className="mt-2 inline-flex font-heading text-[11px] text-brand-ink underline-offset-4 hover:underline">{t('Ajouter une première opération')}</Link>
+        </div>
       )}
 
       {/* Liste empilée sur mobile */}

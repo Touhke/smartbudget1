@@ -364,3 +364,17 @@ export function validateMovement(movements, initial, draft, goals = []) {
   void goals;
   return { ok: false, reason: 'Type d’opération inconnu.' };
 }
+
+// Détecte une saisie probablement répétée; n'empêche jamais l'utilisateur de
+// confirmer une opération légitime de même montant et même jour.
+export function findDuplicateMovement(movements, draft, excludeId) {
+  const amount = toAmount(draft.amount);
+  const normalize = (value) => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const label = normalize(draft.label);
+  return (movements || []).find((movement) => {
+    if (movement.id === excludeId || movement.date !== draft.date || movement.type !== draft.type) return false;
+    if (Math.abs((Number(movement.amount) || 0) - amount) > 0.009) return false;
+    if ((movement.categoryId || '') !== (draft.categoryId || '') || (movement.goalId || '') !== (draft.goalId || '')) return false;
+    return !label || !normalize(movement.label) || normalize(movement.label) === label || Boolean(draft.categoryId || draft.goalId);
+  }) || null;
+}

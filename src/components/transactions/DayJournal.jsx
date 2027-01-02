@@ -24,8 +24,11 @@ export default function DayJournal({ rows, categories, busyId, onEdit, onRepeat,
   });
 
   if (groups.length === 0) {
-    return (
-      <p className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft px-6 py-12 text-center font-body text-[13px] text-ink-muted">{t(empty)}</p>
+      return (
+      <div className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft px-6 py-10 text-center">
+        <p className="font-body text-[13px] text-ink-muted">{t(empty)}</p>
+        <a href="#quick-entry" className="mt-4 inline-flex min-h-10 items-center rounded-lg bg-brand px-3.5 py-2 font-heading text-[12px] font-semibold text-graphite outline-none hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-brand">{t('Saisir une opération')}</a>
+      </div>
     );
   }
 

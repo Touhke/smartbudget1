@@ -28,7 +28,10 @@ export default function SavingsGoals({ movements, goals, intro = false, compact 
 
       <ul className={`mt-3 ${compact ? 'space-y-3' : 'space-y-5'}`}>
         {list.length === 0 && (
-          <li className="py-4 text-center font-body text-[12px] text-ink-faint">{t('Aucun objectif pour le moment.')}</li>
+          <li className="py-4 text-center">
+            <p className="font-body text-[12px] text-ink-faint">{t('Aucun objectif pour le moment.')}</p>
+            <Link to="/objectifs" className="mt-2 inline-flex font-heading text-[11px] text-brand-ink underline-offset-4 hover:underline">{t('Créer un objectif')}</Link>
+          </li>
         )}
 
         {list.map((goal, index) => {

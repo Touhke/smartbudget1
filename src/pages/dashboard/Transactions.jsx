@@ -11,8 +11,9 @@ import QuickEntry from '@/components/transactions/QuickEntry';
 import DayJournal from '@/components/transactions/DayJournal';
 import RecurringPanel from '@/components/transactions/RecurringPanel';
 import EditTransactionDialog from '@/components/transactions/EditTransactionDialog';
+import PotentialDuplicate from '@/components/transactions/PotentialDuplicate';
 import { fieldClass } from '@/components/dash/formStyles';
-import { fmtDZD, fmtMonthLabel, inRange, validateMovement } from '@/lib/finance';
+import { findDuplicateMovement, fmtDZD, fmtMonthLabel, inRange, validateMovement } from '@/lib/finance';
 import { useAppText } from '@/lib/i18n';
 
 const FILTERS = [
@@ -37,6 +38,7 @@ export default function Transactions() {
   const [minAmount, setMinAmount] = useState('');
   const [maxAmount, setMaxAmount] = useState('');
   const [editing, setEditing] = useState(null);
+  const [repeatCandidate, setRepeatCandidate] = useState(null);
   const [busyId, setBusyId] = useState('');
 
   useEffect(() => {
@@ -89,6 +91,11 @@ export default function Transactions() {
       toast({ title: t('Opération refusée'), description: check.reason, variant: 'destructive' });
       return;
     }
+    const duplicate = findDuplicateMovement(movements, draft);
+    if (duplicate) {
+      setRepeatCandidate({ movement, draft, duplicate });
+      return;
+    }
     act(movement, () => base44.functions.invoke('createMovement', draft), t("Refaite à la date d'aujourd'hui"));
   };
 
@@ -123,7 +130,7 @@ export default function Transactions() {
             <QuickEntry movements={movements} categories={categories} today={today} onSaved={reload} />
           </Reveal>
 
-          <RecurringPanel items={finance.recurring} categories={categories} today={today} onSaved={reload} />
+          <RecurringPanel items={finance.recurring} categories={categories} movements={movements} today={today} onSaved={reload} />
 
           <div className="min-w-0 space-y-2.5">
             <section className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft p-3">
@@ -177,6 +184,15 @@ export default function Transactions() {
                 </button>
               </div>
             </section>
+            <PotentialDuplicate
+              movement={repeatCandidate?.duplicate}
+              onContinue={() => {
+                const pending = repeatCandidate;
+                setRepeatCandidate(null);
+                if (pending) act(pending.movement, () => base44.functions.invoke('createMovement', pending.draft), t("Refaite à la date d'aujourd'hui"));
+              }}
+              onCancel={() => setRepeatCandidate(null)}
+            />
             <DayJournal
               rows={rows}
               categories={categories}

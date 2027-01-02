@@ -2,9 +2,10 @@ import React, { useMemo, useState } from 'react';
 import { CornerDownLeft, Loader2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
-import { fmtDate, fmtDZD, validateMovement } from '@/lib/finance';
+import { findDuplicateMovement, fmtDate, fmtDZD, validateMovement } from '@/lib/finance';
 import { parseQuickEntry } from '@/lib/quickEntry';
 import { useAppText } from '@/lib/i18n';
+import PotentialDuplicate from './PotentialDuplicate';
 
 /* Une phrase suffit : montant, date et catégorie sont reconnus pendant la saisie. */
 export default function QuickEntry({ movements, categories, today, onSaved }) {
@@ -13,14 +14,15 @@ export default function QuickEntry({ movements, categories, today, onSaved }) {
   const [text, setText] = useState('');
   const [picked, setPicked] = useState(null);
   const [error, setError] = useState('');
+  const [duplicate, setDuplicate] = useState(null);
   const [saving, setSaving] = useState(false);
 
   const entry = useMemo(() => parseQuickEntry(text, { categories, movements, today }), [text, categories, movements, today]);
   const categoryId = picked ?? entry.categoryId;
   const category = categories.find((c) => c.id === categoryId);
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const submit = async (e, allowDuplicate = false) => {
+    e?.preventDefault?.();
     if (saving) return;
     const draft = {
       label: entry.label || category?.name,
@@ -35,6 +37,12 @@ export default function QuickEntry({ movements, categories, today, onSaved }) {
       setError(t(check.reason));
       return;
     }
+    const possibleDuplicate = findDuplicateMovement(movements, draft);
+    if (possibleDuplicate && !allowDuplicate) {
+      setDuplicate(possibleDuplicate);
+      return;
+    }
+    setDuplicate(null);
     setError('');
     setSaving(true);
     try {
@@ -63,6 +71,7 @@ export default function QuickEntry({ movements, categories, today, onSaved }) {
           onChange={(e) => {
             setText(e.target.value);
             setPicked(null);
+            setDuplicate(null);
             setError('');
           }}
           placeholder={t('restaurant 1800 hier')}
@@ -85,7 +94,7 @@ export default function QuickEntry({ movements, categories, today, onSaved }) {
           <select
             aria-label={t('Catégorie')}
             value={categoryId}
-            onChange={(e) => setPicked(e.target.value)}
+            onChange={(e) => { setPicked(e.target.value); setDuplicate(null); }}
             className="rounded-md border border-graphite-line bg-graphite-soft px-2 py-1 text-ondark outline-none focus:border-brand"
           >
             <option value="">{t('Catégorie ?')}</option>
@@ -97,6 +106,7 @@ export default function QuickEntry({ movements, categories, today, onSaved }) {
       ) : (
         <p className="mt-3 font-body text-[12px] text-ondark-muted">{t('Aussi : « essence 3000 le 12 », « salaire 75k ».')}</p>
       )}
+      <PotentialDuplicate movement={duplicate} onContinue={() => submit(null, true)} onCancel={() => setDuplicate(null)} />
       {error && <p role="alert" className="mt-2 font-body text-[12px] text-negative-soft">{error}</p>}
     </form>
   );

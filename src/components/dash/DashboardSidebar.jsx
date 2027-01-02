@@ -2,7 +2,7 @@ import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeftRight, BarChart3, LayoutDashboard, Lightbulb, LogOut, MessageCircle, Tag, Target, UserRound, Wallet } from 'lucide-react';
-import { base44 } from '@/api/base44Client';
+import { useAuth } from '@/lib/AuthContext';
 import { useAppText } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { EASE } from './motion';
@@ -67,6 +67,7 @@ function NavItem({ item, onNavigate, variant }) {
 }
 
 export default function DashboardSidebar({ variant = 'desktop', onNavigate }) {
+  const { logout } = useAuth();
   const reduce = useReducedMotion();
   const t = useAppText();
 
@@ -122,7 +123,7 @@ export default function DashboardSidebar({ variant = 'desktop', onNavigate }) {
 
         <button
           type="button"
-          onClick={() => base44.auth.logout('/')}
+          onClick={() => logout()}
           className="mt-4 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 font-body text-[12px] text-ondark-faint outline-none transition-colors duration-300 hover:bg-white/5 hover:text-ondark focus-visible:ring-2 focus-visible:ring-brand"
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />

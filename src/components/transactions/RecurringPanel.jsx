@@ -2,8 +2,9 @@ import React, { useMemo, useState } from 'react';
 import { Bell, CalendarClock, Check, Plus, Trash2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { brandButton, fieldClass, lineButton } from '@/components/dash/formStyles';
-import { fmtDZD, fmtDate, parseISO } from '@/lib/finance';
+import { findDuplicateMovement, fmtDZD, fmtDate, parseISO } from '@/lib/finance';
 import { useAppText } from '@/lib/i18n';
+import PotentialDuplicate from './PotentialDuplicate';
 
 function nextDate(value, frequency, dueDay) {
   const date = parseISO(value);
@@ -18,11 +19,12 @@ function nextDate(value, frequency, dueDay) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
-export default function RecurringPanel({ items = [], categories = [], today, onSaved }) {
+export default function RecurringPanel({ items = [], categories = [], movements = [], today, onSaved }) {
   const t = useAppText();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [duplicate, setDuplicate] = useState(null);
   const [draft, setDraft] = useState({ label: '', amount: '', type: 'expense', categoryId: '', frequency: 'monthly', nextDate: today, remindDays: '3' });
   const dueSoon = useMemo(() => items.filter((item) => {
     if (item.active === false || !item.nextDate) return false;
@@ -46,11 +48,18 @@ export default function RecurringPanel({ items = [], categories = [], today, onS
     } finally { setBusy(false); }
   };
 
-  const markPaid = async (item) => {
+  const markPaid = async (item, allowDuplicate = false) => {
+    const draft = { label: item.label, amount: item.amount, type: item.type, categoryId: item.categoryId || undefined, date: item.nextDate };
+    const possibleDuplicate = findDuplicateMovement(movements, draft);
+    if (possibleDuplicate && !allowDuplicate) {
+      setDuplicate({ item, movement: possibleDuplicate });
+      return;
+    }
+    setDuplicate(null);
     setBusy(true);
     setError('');
     try {
-      await base44.functions.invoke('createMovement', { label: item.label, amount: item.amount, type: item.type, categoryId: item.categoryId || undefined, date: item.nextDate });
+      await base44.functions.invoke('createMovement', draft);
       await base44.entities.Recurring.update(item.id, { nextDate: nextDate(item.nextDate, item.frequency, item.dayOfMonth) });
       await onSaved();
     } catch {
@@ -73,6 +82,7 @@ export default function RecurringPanel({ items = [], categories = [], today, onS
       </div>
       {dueSoon.length > 0 && <div className="mt-3 flex items-start gap-2 rounded-lg border border-warning/25 bg-warning-soft px-3 py-2 text-warning-foreground"><Bell className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" /><p className="font-body text-[12px]">{t('{count} échéance(s) à venir', { count: dueSoon.length })}</p></div>}
       {error && <p role="alert" className="mt-3 rounded-lg bg-negative/5 px-3 py-2 font-body text-[12px] text-negative">{error}</p>}
+      <PotentialDuplicate movement={duplicate?.movement} onContinue={() => markPaid(duplicate.item, true)} onCancel={() => setDuplicate(null)} />
       {open && <form onSubmit={create} className="mt-4 grid gap-2 rounded-xl border border-paper-line bg-paper p-3 sm:grid-cols-2 lg:grid-cols-4">
         <label className="sm:col-span-2"><span className="mb-1 block text-[11px] text-ink-muted">{t('Libellé')}</span><input required maxLength={80} value={draft.label} onChange={(e) => set('label', e.target.value)} placeholder={t('Loyer, salaire, abonnement…')} className={fieldClass} /></label>
         <label><span className="mb-1 block text-[11px] text-ink-muted">{t('Montant (DA)')}</span><input required type="number" min="1" step="1" value={draft.amount} onChange={(e) => set('amount', e.target.value)} className={fieldClass} /></label>

@@ -4,7 +4,8 @@ import { Loader2, Plus } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { fmtDZD, isoLocal, toAmount, validateMovement } from '@/lib/finance';
+import { findDuplicateMovement, fmtDZD, isoLocal, toAmount, validateMovement } from '@/lib/finance';
+import PotentialDuplicate from '@/components/transactions/PotentialDuplicate';
 import { EASE } from './motion';
 import { useAppText } from '@/lib/i18n';
 
@@ -24,6 +25,7 @@ export default function AddTransactionButton({ movements = [], categories = [], 
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [duplicate, setDuplicate] = useState(null);
   const [form, setForm] = useState({
     type: 'expense',
     label: '',
@@ -35,13 +37,16 @@ export default function AddTransactionButton({ movements = [], categories = [], 
 
   const options = categories.filter((c) => c.kind === (form.type === 'income' ? 'income' : 'expense'));
 
-  const set = (patch) => setForm((f) => ({ ...f, ...patch }));
+  const set = (patch) => {
+    setDuplicate(null);
+    setForm((f) => ({ ...f, ...patch }));
+  };
 
   const reset = () =>
     setForm({ type: 'expense', label: '', amount: '', categoryId: '', goalId: '', date: isoLocal(new Date()) });
 
-  const submit = async (e) => {
-    e.preventDefault();
+  const submit = async (e, allowDuplicate = false) => {
+    e?.preventDefault?.();
     if (saving) return;
     setError('');
 
@@ -64,11 +69,18 @@ export default function AddTransactionButton({ movements = [], categories = [], 
     const fallback = form.type === 'savings_in' ? 'Transfert vers épargne' : form.type === 'income' ? 'Revenu' : 'Dépense';
     const category = categories.find((c) => c.id === form.categoryId);
     const goal = goals.find((g) => g.id === form.goalId);
+    const label = form.label.trim() || goal?.name || category?.name || fallback;
+    const possibleDuplicate = findDuplicateMovement(movements, { ...draft, amount, label });
+    if (possibleDuplicate && !allowDuplicate) {
+      setDuplicate(possibleDuplicate);
+      return;
+    }
+    setDuplicate(null);
 
     setSaving(true);
     try {
       await base44.functions.invoke('createMovement', {
-        label: form.label.trim() || goal?.name || category?.name || fallback,
+        label,
         amount,
         type: form.type,
         source: 'account',
@@ -199,6 +211,7 @@ export default function AddTransactionButton({ movements = [], categories = [], 
               />
             </label>
 
+            <PotentialDuplicate movement={duplicate} onContinue={() => submit(null, true)} onCancel={() => setDuplicate(null)} />
             {error && <p className="font-body text-[11px] leading-relaxed text-negative">{error}</p>}
 
             <div className="flex items-center justify-end gap-2 pt-1">

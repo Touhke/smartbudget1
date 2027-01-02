@@ -60,7 +60,13 @@ export default function Categories() {
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {categories.map((category, index) => {
+          {categories.length === 0 ? (
+            <div className="rounded-2xl border border-paper-line bg-paper-soft px-6 py-10 text-center sm:col-span-2 xl:col-span-3">
+              <h2 className="font-heading text-[17px] font-semibold text-ink">{t('Aucune catégorie pour le moment.')}</h2>
+              <p className="mt-2 font-body text-[13px] text-ink-muted">{t('Créez une catégorie pour classer vos opérations.')}</p>
+              <button type="button" className={`mt-4 ${brandButton}`} onClick={() => setEditing('new')}><Plus className="h-3.5 w-3.5" aria-hidden="true" />{t('Créer une catégorie')}</button>
+            </div>
+          ) : categories.map((category, index) => {
             const total = usage.get(category.id) || 0;
             return (
               <Reveal key={category.id} delay={index * 0.05} y={14}>

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Cell, Pie, PieChart, ResponsiveContainer, Sector } from 'recharts';
 import { useReducedMotion } from 'framer-motion';
 import { expenseByCategory, fmtDZD, fmtMonthLabel } from '@/lib/finance';
@@ -64,8 +65,9 @@ export default function ExpenseDonut({ movements, categories, monthRange, intro,
               </PieChart>
             </ResponsiveContainer>
           ) : (
-            <div className="flex h-full items-center justify-center text-center font-body text-[11px] text-ink-faint">
-              {t('Aucune dépense ce mois-ci.')}
+            <div className="flex h-full flex-col items-center justify-center gap-2 text-center font-body text-[11px] text-ink-faint">
+              <span>{t('Aucune dépense ce mois-ci.')}</span>
+              <Link to="/transactions?type=expense" className="font-heading text-[10px] text-brand-ink underline-offset-4 hover:underline">{t('Ajouter une dépense')}</Link>
             </div>
           )}
 
