@@ -30,7 +30,7 @@ export default function RecentTransactions({ movements, categories, limit = 6, o
   };
 
   return (
-    <div className="sb-hover-card rounded-xl border border-paper-line bg-paper-soft p-4">
+    <div className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft p-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-heading text-[15px] font-semibold tracking-tight text-ink">{title}</h2>
         <Link
@@ -51,7 +51,7 @@ export default function RecentTransactions({ movements, categories, limit = 6, o
         {rows.map((m, index) => {
           const category = (categories || []).find((c) => c.id === m.categoryId);
           const delay = reduce ? 0 : intro ? 1.1 + index * 0.06 : index * 0.04;
-          const color = category?.color || (m.type === 'income' ? '#2F7D5B' : m.type.startsWith('savings') ? '#547D8C' : '#E96820');
+          const color = category?.color || (m.type === 'income' ? 'hsl(var(--positive))' : m.type.startsWith('savings') ? 'hsl(var(--savings))' : 'hsl(var(--negative))');
           return (
             <motion.li
               key={m.id}
@@ -102,7 +102,7 @@ export default function RecentTransactions({ movements, categories, limit = 6, o
               {rows.map((m, index) => {
                 const category = (categories || []).find((c) => c.id === m.categoryId);
                 const delay = reduce ? 0 : intro ? 1.1 + index * 0.06 : index * 0.04;
-                const color = category?.color || (m.type === 'income' ? '#2F7D5B' : m.type.startsWith('savings') ? '#547D8C' : '#E96820');
+                const color = category?.color || (m.type === 'income' ? 'hsl(var(--positive))' : m.type.startsWith('savings') ? 'hsl(var(--savings))' : 'hsl(var(--negative))');
                 return (
                   <motion.tr
                     key={m.id}

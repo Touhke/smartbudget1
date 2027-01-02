@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { X } from 'lucide-react';
+import { ArrowLeftRight, LayoutDashboard, MessageCircle, Wallet, X } from 'lucide-react';
 import { useAuth } from '@/lib/AuthContext';
 import useFinance from '@/hooks/useFinance';
 import DashboardSidebar from './DashboardSidebar';
@@ -10,7 +10,12 @@ import DashFooter from './DashFooter';
 import { EASE, pageTransition } from './motion';
 import { useAppText } from '@/lib/i18n';
 
-const INTRO_KEY = 'sb-dash-intro-shown';
+const QUICK_NAV = [
+  { to: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
+  { to: '/transactions', label: 'Transactions', icon: ArrowLeftRight },
+  { to: '/budgets', label: 'Budgets', icon: Wallet },
+  { to: '/assistant', label: 'Assistant SmartBudget', icon: MessageCircle },
+];
 
 export default function DashboardLayout() {
   const { user } = useAuth();
@@ -21,17 +26,7 @@ export default function DashboardLayout() {
   const menuTriggerRef = useRef(null);
   const finance = useFinance();
   const t = useAppText();
-
-  // La séquence d'entrée ne joue qu'une fois par session.
-  const [intro] = useState(() => {
-    try {
-      if (sessionStorage.getItem(INTRO_KEY)) return false;
-      sessionStorage.setItem(INTRO_KEY, '1');
-      return true;
-    } catch {
-      return true;
-    }
-  });
+  const intro = false;
 
   useEffect(() => {
     setMenuOpen(false);
@@ -96,7 +91,7 @@ export default function DashboardLayout() {
           </div>
         </div>
 
-        <div className="flex min-h-screen min-w-0 flex-col">
+        <div className="flex min-h-screen min-w-0 flex-col pb-16 lg:pb-0">
           <DashboardTopbar
             user={user}
             finance={finance}
@@ -106,7 +101,7 @@ export default function DashboardLayout() {
             }}
           />
 
-          <main id="main-content" tabIndex={-1} className="flex-1 px-3 py-4 sm:px-5 sm:py-5 lg:px-7 lg:py-6">
+          <main id="main-content" tabIndex={-1} className="flex-1 px-3 py-4 pb-24 sm:px-5 sm:py-5 sm:pb-24 lg:px-7 lg:py-6 lg:pb-6">
             <motion.div
               key={location.pathname}
               initial={reduce ? false : { opacity: 0, y: 10 }}
@@ -120,6 +115,29 @@ export default function DashboardLayout() {
           <DashFooter />
         </div>
       </div>
+
+      <nav
+        aria-label={t('Navigation principale')}
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-paper-line bg-paper-soft/95 px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-22px_rgba(23,23,23,0.28)] backdrop-blur lg:hidden"
+      >
+        <div className="mx-auto grid max-w-xl grid-cols-4 gap-1">
+          {QUICK_NAV.map(({ to, label, icon: Icon }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={to === '/dashboard'}
+              className={({ isActive }) => `flex min-h-12 flex-col items-center justify-center gap-1 rounded-xl px-1 font-body text-[10px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand ${isActive ? 'bg-brand/10 text-brand-ink' : 'text-ink-faint hover:bg-paper hover:text-ink'}`}
+            >
+              {({ isActive }) => (
+                <>
+                  <Icon className={`h-4 w-4 ${isActive ? 'text-brand-deep' : ''}`} aria-hidden="true" />
+                  <span className="max-w-full truncate">{t(label)}</span>
+                </>
+              )}
+            </NavLink>
+          ))}
+        </div>
+      </nav>
 
       {menuOpen && (
         <motion.div

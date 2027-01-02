@@ -45,7 +45,7 @@ export default function ChatThread({ messages, pending, error, onPick }) {
           <Thinking />
         </>
       )}
-      {error && <p role="alert" className="font-body text-[13px] text-negative">{t(error)}</p>}
+      {error && <p role="alert" className="rounded-xl border border-negative/20 bg-negative/5 px-3.5 py-2.5 font-body text-[12px] leading-relaxed text-negative">{t(error)}</p>}
     </div>
   );
 }

@@ -22,11 +22,11 @@ export default function TipCard() {
     <motion.div
       whileHover={reduce ? undefined : { y: -3 }}
       transition={{ duration: 0.3, ease: EASE }}
-      className="sb-hover-card group relative flex h-full flex-col overflow-hidden rounded-xl border border-graphite bg-graphite p-4"
+      className="sb-hover-card group relative flex flex-col gap-3 overflow-hidden rounded-xl border border-graphite bg-graphite p-3.5 sm:flex-row sm:items-center sm:justify-between sm:gap-5 sm:px-4"
     >
       <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-brand" />
 
-      <div className="flex items-center gap-2.5">
+      <div className="flex shrink-0 items-center gap-2.5">
         <motion.span
           key={`icon-${index}`}
           className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-graphite"
@@ -40,7 +40,7 @@ export default function TipCard() {
         <p className="font-heading text-[10px] uppercase tracking-[0.22em] text-brand">{t('Astuce du jour')}</p>
       </div>
 
-      <div className="relative mt-3 min-h-[3.5rem]">
+      <div className="relative min-w-0 flex-1 sm:mx-2">
         <motion.p
           key={index}
           initial={reduce ? false : { opacity: 0, y: 8 }}
@@ -55,7 +55,7 @@ export default function TipCard() {
       <button
         type="button"
         onClick={() => setIndex((i) => (i + 1) % TIPS.length)}
-        className="mt-auto inline-flex items-center gap-2 self-start rounded-lg border border-graphite-line px-3 py-1.5 font-body text-[11px] text-ondark-muted outline-none transition-colors duration-300 hover:border-brand/60 hover:bg-brand/10 hover:text-ondark focus-visible:ring-2 focus-visible:ring-brand"
+        className="inline-flex shrink-0 items-center gap-2 self-start rounded-lg border border-graphite-line px-3 py-1.5 font-body text-[11px] text-ondark-muted outline-none transition-colors duration-300 hover:border-brand/60 hover:bg-brand/10 hover:text-ondark focus-visible:ring-2 focus-visible:ring-brand"
       >
         <RefreshCw className="h-3 w-3 transition-transform duration-500 group-hover:rotate-180" aria-hidden="true" />
         {t('Autre conseil')}

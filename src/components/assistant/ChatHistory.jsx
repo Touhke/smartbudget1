@@ -1,5 +1,5 @@
 import React from 'react';
-import { Trash2 } from 'lucide-react';
+import { MessageCircle, Trash2 } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,17 +16,24 @@ import { useAppText } from '@/lib/i18n';
 
 export default function ChatHistory({ chats, chatId, onOpen, onRemove, onRemoveAll }) {
   const t = useAppText();
-  if (chats.length === 0) return <p className="font-body text-[13px] text-ink-muted">{t('Vos conversations apparaîtront ici.')}</p>;
+  if (chats.length === 0) {
+    return (
+      <div className="flex items-start gap-2.5 rounded-xl border border-dashed border-paper-line bg-paper/70 p-3">
+        <MessageCircle className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint" aria-hidden="true" />
+        <p className="font-body text-[12px] leading-relaxed text-ink-muted">{t('Vos conversations apparaîtront ici.')}</p>
+      </div>
+    );
+  }
 
   return (
     <>
       <ul className="space-y-0.5">
         {chats.map((c) => (
-          <li key={c.id} className={`flex items-center rounded-lg ${c.id === chatId ? 'bg-paper-line/60' : ''}`}>
+          <li key={c.id} className={`flex items-center rounded-xl transition-colors ${c.id === chatId ? 'bg-brand/10' : 'hover:bg-paper'}`}>
             <button
               type="button"
               onClick={() => onOpen(c.id)}
-              aria-current={c.id === chatId}
+              aria-current={c.id === chatId ? 'true' : undefined}
               className="min-w-0 flex-1 truncate rounded-lg px-2.5 py-2 text-left font-body text-[13px] text-ink outline-none focus-visible:ring-2 focus-visible:ring-brand"
             >
               {c.title}

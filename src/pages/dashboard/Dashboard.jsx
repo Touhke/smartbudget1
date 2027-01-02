@@ -13,7 +13,7 @@ import TipCard from '@/components/dash/TipCard';
 import Reveal from '@/components/dash/Reveal';
 import SmartReportCard from '@/components/report/SmartReportCard';
 import { EASE } from '@/components/dash/motion';
-import { fmtMonthLabel, inRange } from '@/lib/finance';
+import { fmtDZD, fmtMonthLabel, inRange } from '@/lib/finance';
 import { useAppText } from '@/lib/i18n';
 
 function Skeleton() {
@@ -101,42 +101,43 @@ export default function Dashboard() {
         </motion.div>
       </div>
 
-      <StatCards totals={totals} month={month} movements={movements} monthRange={monthRange} today={finance.today} intro={intro} />
+      <StatCards totals={totals} month={month} movements={movements} monthRange={monthRange} today={finance.today} />
 
-      <Reveal delay={intro ? 0.95 : 0.04} y={14}>
-        <SmartReportCard finance={finance} />
-      </Reveal>
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-warning/20 bg-warning-soft/60 px-4 py-3 sm:px-5">
+        <div><p className="font-heading text-[11px] font-semibold uppercase tracking-[0.12em] text-warning-foreground">{t('Reste à dépenser ce mois')}</p><p className="mt-0.5 font-body text-[11px] text-ink-muted">{t('Après les dépenses enregistrées, les enveloppes et les échéances récurrentes à venir.')}</p></div>
+        <p className="font-heading text-[1.4rem] font-semibold tabular-nums text-ink">{fmtDZD(finance.remainingToSpend.amount)}</p>
+      </section>
 
       <div className="grid items-start gap-3 xl:grid-cols-[minmax(0,1.45fr)_minmax(280px,0.85fr)]">
-        <div className="space-y-3">
-          <Reveal delay={intro ? 1 : 0.05} y={14}>
-            <FinanceChart movements={movements} today={finance.today} intro={intro} monthRange={monthRange} compact />
-          </Reveal>
-          <Reveal delay={intro ? 1.15 : 0.1} y={14}>
-            <RecentTransactions
-              movements={monthMovements}
-              categories={categories}
-              onChanged={reload}
-              intro={intro}
-              limit={5}
-              title={`Transactions · ${fmtMonthLabel(monthRange.start)}`}
-            />
-          </Reveal>
-        </div>
-
-        <div className="space-y-3">
-          <Reveal delay={intro ? 1.05 : 0.08} y={14}>
-            <ExpenseDonut movements={movements} categories={categories} monthRange={monthRange} intro={intro} compact />
-          </Reveal>
-          <Reveal delay={intro ? 1.15 : 0.14} y={14}>
-            <SavingsGoals movements={movements} goals={goals} intro={intro} compact />
-          </Reveal>
-        </div>
+        <Reveal delay={0.04} y={10}>
+          <FinanceChart movements={movements} today={finance.today} monthRange={monthRange} compact />
+        </Reveal>
+        <Reveal delay={0.07} y={10}>
+          <ExpenseDonut movements={movements} categories={categories} monthRange={monthRange} intro={false} compact />
+        </Reveal>
+        <Reveal delay={0.09} y={10}>
+          <RecentTransactions
+            movements={monthMovements}
+            categories={categories}
+            onChanged={reload}
+            intro={false}
+            limit={5}
+            title={`Transactions · ${fmtMonthLabel(monthRange.start)}`}
+          />
+        </Reveal>
+        <Reveal delay={0.12} y={10}>
+          <SavingsGoals movements={movements} goals={goals} intro={false} compact />
+        </Reveal>
       </div>
 
-      <Reveal delay={intro ? 1.25 : 0.18} y={14}>
-        <TipCard />
-      </Reveal>
+      <div className="space-y-3">
+        <Reveal delay={0.14} y={10}>
+          <SmartReportCard finance={finance} />
+        </Reveal>
+        <Reveal delay={0.17} y={10}>
+          <TipCard />
+        </Reveal>
+      </div>
     </div>
   );
 }

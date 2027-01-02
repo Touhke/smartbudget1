@@ -9,6 +9,7 @@ import AddTransactionButton from '@/components/dash/AddTransactionButton';
 import Reveal from '@/components/dash/Reveal';
 import QuickEntry from '@/components/transactions/QuickEntry';
 import DayJournal from '@/components/transactions/DayJournal';
+import RecurringPanel from '@/components/transactions/RecurringPanel';
 import EditTransactionDialog from '@/components/transactions/EditTransactionDialog';
 import { fieldClass } from '@/components/dash/formStyles';
 import { fmtDZD, fmtMonthLabel, inRange, validateMovement } from '@/lib/finance';
@@ -23,7 +24,7 @@ const FILTERS = [
 
 export default function Transactions() {
   const { finance } = useOutletContext();
-  const { movements, categories, goals, reload, loading, today, monthRange, userId } = finance;
+  const { movements, categories, goals, reload, loading, today, monthRange } = finance;
   const { toast } = useToast();
   const t = useAppText();
   const [params] = useSearchParams();
@@ -35,7 +36,6 @@ export default function Transactions() {
   const [dateTo, setDateTo] = useState(params.get('end') || '');
   const [minAmount, setMinAmount] = useState('');
   const [maxAmount, setMaxAmount] = useState('');
-  const [found, setFound] = useState(null);
   const [editing, setEditing] = useState(null);
   const [busyId, setBusyId] = useState('');
 
@@ -47,22 +47,14 @@ export default function Transactions() {
     setDateTo(params.get('end') || '');
   }, [params]);
 
-  useEffect(() => {
-    if (!q) {
-      setFound(null);
-      return undefined;
-    }
-    let alive = true;
-    base44.entities.Movement.filter({ created_by_id: userId, label: { $regex: q, $options: 'i' } }, { sort: '-date', limit: 100 }).then((page) => {
-      if (alive) setFound(page.items ?? []);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [q, movements, userId]);
-
+  const normalizedQuery = q.trim().toLocaleLowerCase();
   const base = q
-    ? found ?? []
+    ? movements.filter((movement) => {
+        const category = categories.find((item) => item.id === movement.categoryId)?.name || '';
+        const queryAmount = normalizedQuery.replace(/[\s,.]/g, '');
+        return `${movement.label} ${category}`.toLocaleLowerCase().includes(normalizedQuery)
+          || String(Math.round(Number(movement.amount) || 0)).includes(queryAmount);
+      })
     : movements.filter((movement) => (dateFrom || dateTo ? true : inRange(movement.date, monthRange)));
   const types = FILTERS.find((item) => item.key === filter).types;
   const rows = base.filter((movement) => {
@@ -131,8 +123,10 @@ export default function Transactions() {
             <QuickEntry movements={movements} categories={categories} today={today} onSaved={reload} />
           </Reveal>
 
+          <RecurringPanel items={finance.recurring} categories={categories} today={today} onSaved={reload} />
+
           <div className="min-w-0 space-y-2.5">
-            <section className="sb-hover-card rounded-xl border border-paper-line bg-paper-soft p-3">
+            <section className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft p-3">
               <div className="mb-3 flex items-center gap-2 text-ink-muted">
                 <SlidersHorizontal className="h-3.5 w-3.5 text-brand-deep" aria-hidden="true" />
                 <span className="font-heading text-[10px] uppercase tracking-[0.18em]">{t('Filtrer les opérations')}</span>
@@ -190,7 +184,7 @@ export default function Transactions() {
               onEdit={setEditing}
               onRepeat={repeat}
               onDelete={(movement) => act(movement, () => base44.functions.invoke('manageMovement', { action: 'delete', id: movement.id }), t('Opération supprimée'))}
-              empty={q && !found ? t('Recherche en cours…') : t('Aucune opération {scope}.', { scope })}
+              empty={t('Aucune opération {scope}.', { scope })}
             />
           </div>
         </>

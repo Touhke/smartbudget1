@@ -18,19 +18,19 @@ export default function SmartReportCard({ finance }) {
   const smart = useSmartReport(monthRange, { ...finance, language: lang });
   const reduce = useReducedMotion();
   const { report } = smart;
-  const changes = report?.figures.changes?.slice(0, 3) || [];
+  const changes = report?.figures.changes?.slice(0, 2) || [];
   const maxChange = Math.max(1, ...changes.flatMap((change) => [change.total, change.previous]));
 
   return (
     <motion.section
       whileHover={reduce ? undefined : { y: -3 }}
       transition={{ duration: 0.25 }}
-      className="sb-hover-card rounded-xl border border-paper-line border-t-brand bg-paper-soft p-4 sm:p-5 shadow-[0_8px_24px_-22px_rgba(23,23,23,0.3)] [border-top-width:3px]"
+      className="sb-hover-card flex flex-col rounded-2xl border border-paper-line border-t-brand bg-paper-soft p-4 shadow-[0_8px_24px_-22px_rgba(23,23,23,0.3)] sm:p-4 [border-top-width:3px]"
     >
       <ReportHeader smart={smart} periodLabel={fmtMonthLabel(monthRange.start)} canRemove={false} />
       {report ? (
-        <div className="mt-5 grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(260px,0.85fr)]">
-          <section className="min-w-0 rounded-xl border border-paper-line bg-paper p-4">
+        <div className="mt-4 grid items-start gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(260px,0.85fr)]">
+          <section className="min-w-0 rounded-xl border border-paper-line bg-paper p-3.5">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h3 className={changesTitle}>{t('Évolutions par catégorie')}</h3>
               {report.figures.previous && <span className="font-body text-[11px] text-ink-muted">{t('vs')} {report.figures.previous.label}</span>}
@@ -41,7 +41,7 @@ export default function SmartReportCard({ finance }) {
                   const increased = change.delta > 0;
                   const TrendIcon = increased ? ArrowUpRight : ArrowDownRight;
                   return (
-                    <li key={change.id || change.name} className="py-3 first:pt-0 last:pb-0">
+                  <li key={change.id || change.name} className="py-2 first:pt-0 last:pb-0">
                       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                         {change.id ? (
                           <Link
@@ -77,7 +77,7 @@ export default function SmartReportCard({ finance }) {
             )}
           </section>
 
-          <section className="min-w-0 rounded-xl border border-graphite-line bg-graphite p-4 text-ondark">
+          <section className="min-w-0 rounded-xl border border-graphite-line bg-graphite p-3.5 text-ondark">
             <div className="flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-graphite">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
@@ -85,8 +85,8 @@ export default function SmartReportCard({ finance }) {
               <h3 className="font-heading text-[11px] font-semibold uppercase tracking-[0.12em] text-ondark">{t('Pistes à suivre')}</h3>
             </div>
             <ul className="mt-3 divide-y divide-graphite-line">
-              {report.narrative.suggestions.slice(0, 3).map((suggestion, index) => (
-                <li key={suggestion.title} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+              {report.narrative.suggestions.slice(0, 2).map((suggestion, index) => (
+                <li key={suggestion.title} className="flex gap-3 py-2 first:pt-0 last:pb-0">
                   <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-white/10 font-heading text-[10px] text-brand-soft">0{index + 1}</span>
                   <div className="min-w-0">
                     <p className="font-heading text-[12px] font-semibold leading-snug">{suggestion.title}</p>
@@ -104,7 +104,7 @@ export default function SmartReportCard({ finance }) {
           </p>
         )
       )}
-      <div className="mt-4 flex flex-wrap gap-2 border-t border-paper-line pt-4">
+      <div className="mt-3 flex flex-wrap gap-2 border-t border-paper-line pt-3">
         {report && (
           <Link to={`/rapports?start=${monthRange.start}&end=${monthRange.end}`} className="group inline-flex min-h-10 items-center gap-2 rounded-lg bg-brand px-3.5 py-2 font-heading text-[12px] font-semibold text-graphite outline-none transition-colors hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
             {t('Voir le bilan détaillé')}

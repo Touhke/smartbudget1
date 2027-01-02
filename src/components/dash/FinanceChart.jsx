@@ -4,6 +4,9 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { appLocale, dailySeries, fmtDZD, fmtMonthLabel, flowsInRange, isoLocal, monthlySeries, parseISO } from '@/lib/finance';
 import { useAppText } from '@/lib/i18n';
 
+const INCOME_COLOR = 'hsl(var(--positive))';
+const EXPENSE_COLOR = 'hsl(var(--negative))';
+
 const PERIODS = [
   { key: '7J', label: '7D', days: 7 },
   { key: '30J', label: '30D', days: 30 },
@@ -28,7 +31,7 @@ function ChartTooltip({ active, payload, label, t }) {
   );
 }
 
-export default function FinanceChart({ movements, today, intro, monthRange, compact = false }) {
+export default function FinanceChart({ movements, today, monthRange, compact = false }) {
   const reduce = useReducedMotion();
   const t = useAppText();
   const [period, setPeriod] = useState('30J');
@@ -65,7 +68,7 @@ export default function FinanceChart({ movements, today, intro, monthRange, comp
   }, [active, movements, today, scoped, monthRange]);
 
   return (
-    <div className="sb-hover-card rounded-xl border border-paper-line bg-paper-soft p-4">
+    <div className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-heading text-[15px] font-semibold tracking-tight text-ink">{t('Évolution de vos finances')}</h2>
@@ -102,11 +105,11 @@ export default function FinanceChart({ movements, today, intro, monthRange, comp
         className={`mt-3 w-full ${compact ? 'h-[200px]' : 'h-[240px]'}`}
         initial={reduce ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, delay: reduce ? 0 : intro ? 1 : 0.1 }}
+        transition={{ duration: 0.28, delay: 0.04 }}
       >
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={series} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-            <CartesianGrid stroke="#E7E2D9" strokeDasharray="3 4" vertical={false} />
+            <CartesianGrid stroke="hsl(var(--paper-line))" strokeDasharray="3 4" vertical={false} />
             <XAxis
               dataKey="label"
               tick={{ fill: '#8C877E', fontSize: 10 }}
@@ -125,28 +128,28 @@ export default function FinanceChart({ movements, today, intro, monthRange, comp
             <Area
               type="monotone"
               dataKey="income"
-              stroke="#2F7D5B"
+              stroke={INCOME_COLOR}
               strokeWidth={2}
-              fill="#2F7D5B"
+              fill={INCOME_COLOR}
               fillOpacity={0.08}
               dot={false}
-              activeDot={{ r: 4, strokeWidth: 2, stroke: '#F9F7F2' }}
+              activeDot={{ r: 4, strokeWidth: 2, stroke: 'hsl(var(--paper-soft))' }}
               isAnimationActive={!reduce}
-              animationDuration={900}
-              animationBegin={reduce ? 0 : intro ? 500 : 0}
+              animationDuration={560}
+              animationBegin={reduce ? 0 : 0}
             />
             <Area
               type="monotone"
               dataKey="expense"
-              stroke="#FF781F"
+              stroke={EXPENSE_COLOR}
               strokeWidth={2}
-              fill="#FF781F"
+              fill={EXPENSE_COLOR}
               fillOpacity={0.1}
               dot={false}
-              activeDot={{ r: 4, strokeWidth: 2, stroke: '#F9F7F2' }}
+              activeDot={{ r: 4, strokeWidth: 2, stroke: 'hsl(var(--paper-soft))' }}
               isAnimationActive={!reduce}
-              animationDuration={900}
-              animationBegin={reduce ? 0 : intro ? 620 : 80}
+              animationDuration={560}
+              animationBegin={reduce ? 0 : 70}
             />
           </AreaChart>
         </ResponsiveContainer>
@@ -156,11 +159,11 @@ export default function FinanceChart({ movements, today, intro, monthRange, comp
         className="mt-2 flex items-center gap-5"
         initial={reduce ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.4, delay: reduce ? 0 : intro ? 1.35 : 0.35 }}
+        transition={{ duration: 0.25, delay: 0.08 }}
       >
         {[
-          { label: t('Revenus'), color: '#2F7D5B' },
-          { label: t('Dépenses'), color: '#FF781F' },
+          { label: t('Revenus'), color: INCOME_COLOR },
+          { label: t('Dépenses'), color: EXPENSE_COLOR },
         ].map((l) => (
           <span key={l.label} className="flex items-center gap-2 font-body text-[11px] text-ink-muted">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: l.color }} aria-hidden="true" />

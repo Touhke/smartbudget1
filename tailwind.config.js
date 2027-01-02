@@ -81,6 +81,7 @@ module.exports = {
   				DEFAULT: 'hsl(var(--negative))',
   				soft: 'hsl(var(--negative-soft))'
   			},
+			savings: 'hsl(var(--savings))',
   			ink: {
   				DEFAULT: 'hsl(var(--ink))',
   				muted: 'hsl(var(--ink-muted))',

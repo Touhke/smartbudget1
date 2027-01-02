@@ -14,7 +14,7 @@ export default function SavingsGoals({ movements, goals, intro = false, compact 
   const list = (goals || []).slice(0, compact ? 2 : 3);
 
   return (
-    <div className="sb-hover-card rounded-xl border border-paper-line bg-paper-soft p-4">
+    <div className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft p-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-heading text-[15px] font-semibold tracking-tight text-ink">{t("Objectifs d'épargne")}</h2>
         <Link

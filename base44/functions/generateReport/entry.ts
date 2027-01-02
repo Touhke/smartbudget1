@@ -24,7 +24,9 @@ export default async function (req) {
     if (!figures.count) return Response.json({ empty: true });
 
     const version = dataVersion(ledger);
-    const { items } = await base44.entities.SmartReport.filter({ created_by_id: user.id, start, end, language }, { sort: '-generated_at', limit: 1 });
+    // `language` is nested in narrative for compatibility with deployed schemas
+    // that predate the top-level field.
+    const { items } = await base44.entities.SmartReport.filter({ created_by_id: user.id, start, end }, { sort: '-generated_at', limit: 1 });
     const existing = items[0];
     // Données inchangées : on rend le bilan enregistré, sans nouvel appel IA.
     if (existing?.ai_used && existing.data_version === version && (existing.as_of === today || existing.as_of > end)) {
@@ -36,10 +38,10 @@ export default async function (req) {
 
     try {
       const { aiUsed, narrative } = await writeNarrative(figures, makeModel(base44), language);
-      const data = { start, end, language, as_of: today, generated_at: new Date().toISOString(), data_version: version, ai_used: aiUsed, figures, narrative };
+      const data = { start, end, as_of: today, generated_at: new Date().toISOString(), data_version: version, ai_used: aiUsed, figures, narrative: { ...narrative, language } };
       const report = existing ? await base44.entities.SmartReport.update(existing.id, data) : await base44.entities.SmartReport.create(data);
       await (aiUsed ? slot.done() : slot.release());
-      return Response.json({ report });
+      return Response.json({ report: { ...report, language } });
     } catch (error) {
       await slot.release();
       throw error;

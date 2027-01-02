@@ -16,7 +16,7 @@ export default function ReportBudgets({ budgets }) {
     <motion.section
       whileHover={reduce ? undefined : { y: -3 }}
       transition={{ duration: 0.25 }}
-      className="sb-hover-card rounded-xl border border-paper-line bg-paper-soft p-4 shadow-[0_8px_24px_-22px_rgba(23,23,23,0.3)]"
+      className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft p-4 shadow-[0_8px_24px_-22px_rgba(23,23,23,0.3)]"
     >
       <div className="flex items-center justify-between gap-3">
         <h3 className="font-heading text-[15px] font-semibold text-ink">{t('Budgets à surveiller')}</h3>

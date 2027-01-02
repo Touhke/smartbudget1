@@ -11,12 +11,13 @@ export default function BudgetPulse({ limit, spent, pace }) {
   const t = useAppText();
   const pct = limit > 0 ? (spent / limit) * 100 : 0;
   const remaining = limit - spent;
+  const exceeded = remaining < 0;
   const elapsed = pace ? pace.elapsed * 100 : null;
-  const tone = remaining < 0
-    ? 'hsl(var(--negative-soft))'
+  const tone = exceeded
+    ? 'hsl(var(--negative))'
     : pct >= 80
-      ? 'hsl(var(--brand-soft))'
-      : 'hsl(var(--positive-soft))';
+      ? 'hsl(var(--warning))'
+      : 'hsl(var(--positive))';
 
   let verdict = remaining < 0 ? t('Le budget total est dépassé.') : t('Le mois se termine dans le budget.');
   if (pace && remaining >= 0) {
@@ -24,18 +25,18 @@ export default function BudgetPulse({ limit, spent, pace }) {
   }
 
   return (
-    <section className="sb-hover-card rounded-xl border border-graphite-line bg-graphite p-4 text-ondark sm:p-5">
+    <section className={`sb-hover-card rounded-2xl border p-4 text-ink sm:p-5 ${exceeded ? 'border-negative/25 bg-negative/5' : pct >= 80 ? 'border-warning/25 bg-warning-soft' : 'border-paper-line bg-paper-soft'}`}>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-body text-[12px] text-ondark-muted">{t(remaining < 0 ? 'Dépassement total' : 'Encore disponible dans vos enveloppes')}</p>
+          <p className="font-body text-[12px] text-ink-muted">{t(exceeded ? 'Dépassement total' : 'Encore disponible dans vos enveloppes')}</p>
           <p className="mt-1 font-heading text-[2rem] font-semibold leading-none tabular-nums sm:text-[2.5rem]" style={{ color: tone }}>
             <CountUp value={Math.abs(remaining)} format={(v) => fmtDZD(v)} />
           </p>
         </div>
-        <p className="max-w-[16rem] font-body text-[13px] leading-relaxed text-ondark-muted">{verdict}</p>
+        <p className="max-w-[16rem] font-body text-[13px] leading-relaxed text-ink-muted">{verdict}</p>
       </div>
       <div className="relative mt-6 pb-6">
-        <div className="h-3 overflow-hidden rounded-full bg-white/15">
+        <div className="h-3 overflow-hidden rounded-full bg-ink/10">
           <motion.div
             className="h-full rounded-full"
             style={{ backgroundColor: tone }}
@@ -45,14 +46,14 @@ export default function BudgetPulse({ limit, spent, pace }) {
           />
         </div>
         {pace && (
-          <div className="absolute -top-1 h-5 w-0.5 bg-ondark" style={{ left: `${Math.min(99.5, elapsed)}%` }}>
-            <span className={`absolute top-6 whitespace-nowrap font-body text-[11px] text-ondark-muted ${elapsed > 50 ? 'right-0' : 'left-0'}`}>
+            <div className="absolute -top-1 h-5 w-0.5 bg-ink" style={{ left: `${Math.min(99.5, elapsed)}%` }}>
+            <span className={`absolute top-6 whitespace-nowrap font-body text-[11px] text-ink-muted ${elapsed > 50 ? 'right-0' : 'left-0'}`}>
               {t("Aujourd'hui")}
             </span>
           </div>
         )}
       </div>
-      <p className="font-body text-[12px] text-ondark-muted">
+      <p className="font-body text-[12px] text-ink-muted">
         {t('{spent} dépensés sur {limit}', { spent: fmtDZD(spent), limit: fmtDZD(limit) })}
       </p>
     </section>

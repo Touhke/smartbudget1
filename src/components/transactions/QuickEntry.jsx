@@ -51,7 +51,7 @@ export default function QuickEntry({ movements, categories, today, onSaved }) {
   };
 
   return (
-    <form onSubmit={submit} className="sb-hover-card rounded-xl border border-graphite bg-graphite p-4 sm:p-5">
+    <form onSubmit={submit} className="sb-hover-card rounded-2xl border border-graphite bg-graphite p-4 sm:p-5">
       <label htmlFor="quick-entry" className="font-heading text-[14px] font-semibold text-ondark">
         {t('Écrivez votre dépense comme vous la diriez')}
       </label>

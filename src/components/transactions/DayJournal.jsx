@@ -30,7 +30,7 @@ export default function DayJournal({ rows, categories, busyId, onEdit, onRepeat,
   }
 
   return (
-    <div className="sb-hover-card rounded-xl border border-paper-line bg-paper-soft px-3 sm:px-4">
+    <div className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft px-3 sm:px-4">
       {groups.map((group) => {
         const spent = group.items.filter((m) => m.type === 'expense').reduce((s, m) => s + m.amount, 0);
         return (

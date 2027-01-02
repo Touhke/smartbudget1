@@ -40,10 +40,10 @@ function Card({ title, caption, value, icon: Icon, to, tone = 'light', accent = 
   const t = useAppText();
   const featured = tone === 'featured';
   return (
-    <motion.div variants={riseItem(16, 0.5)} whileHover={reduce ? undefined : { y: -5, scale: 1.012 }} transition={{ duration: 0.22 }} className="group relative">
+    <motion.div variants={riseItem(10, 0.32)} whileHover={reduce ? undefined : { y: -2 }} transition={{ duration: 0.16 }} className="group relative">
       <Link to={to} aria-label={t('{title}, {amount}. Ouvrir les opérations liées.', { title, amount: fmtDZD(value) })} className="block h-full rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2">
         <div
-          className={`relative h-full overflow-hidden rounded-xl border border-t-2 p-4 transition-[border-color,box-shadow] duration-300 ${
+          className={`relative h-full overflow-hidden rounded-2xl border border-t-2 p-4 sm:p-5 transition-[border-color,box-shadow] duration-200 ${
             featured
               ? 'border-graphite-line bg-graphite group-hover:border-brand/65 group-hover:shadow-[0_16px_34px_-26px_rgba(255,120,31,0.55)]'
               : 'border-paper-line bg-paper-soft group-hover:border-brand/35 group-hover:shadow-[0_16px_34px_-26px_rgba(23,23,23,0.24)]'
@@ -78,7 +78,7 @@ function Card({ title, caption, value, icon: Icon, to, tone = 'light', accent = 
   );
 }
 
-export default function StatCards({ totals, month, movements, monthRange, today, intro }) {
+export default function StatCards({ totals, month, movements, monthRange, today }) {
   const reduce = useReducedMotion();
   const t = useAppText();
   const trends = useTrends(movements, monthRange, today);
@@ -88,15 +88,15 @@ export default function StatCards({ totals, month, movements, monthRange, today,
 
   return (
     <motion.div
-      className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4"
-      variants={staggerParent(0.085, reduce ? 0 : intro ? 0.7 : 0.05)}
+      className="grid gap-3.5 sm:grid-cols-2 xl:grid-cols-4"
+      variants={staggerParent(0.05, reduce ? 0 : 0.05)}
       initial={reduce ? false : 'hidden'}
       animate="show"
     >
       <Card reduce={reduce} title={t('Solde disponible')} caption={t('Solde courant, toutes opérations')} value={totals.available} icon={Wallet} to="/transactions" tone="featured" accent="#E96820" trend={trends.available} delay={0.1} />
       <Card reduce={reduce} title={`${t('Revenus')} · ${fmtMonthLabel(monthRange.start)}`} caption={t('Encaissé pendant la période')} value={month.income} icon={ArrowUpRight} to={`/transactions?type=income&${period}`} accent="hsl(var(--positive))" trend={trends.income} delay={0.25} />
-      <Card reduce={reduce} title={`${t('Dépenses')} · ${fmtMonthLabel(monthRange.start)}`} caption={t('Débité pendant la période')} value={month.expense} icon={ArrowDownRight} to={`/transactions?type=expense&${period}`} accent="hsl(var(--warning))" trend={trends.expense} delay={0.4} />
-      <Card reduce={reduce} title={t('Épargne réservée')} caption={t('Affectée à vos objectifs')} value={totals.savings} icon={PiggyBank} to="/objectifs" accent="hsl(var(--brand-deep))" trend={trends.savings} delay={0.55} />
+      <Card reduce={reduce} title={`${t('Dépenses')} · ${fmtMonthLabel(monthRange.start)}`} caption={t('Débité pendant la période')} value={month.expense} icon={ArrowDownRight} to={`/transactions?type=expense&${period}`} accent="hsl(var(--negative))" trend={trends.expense} delay={0.4} />
+      <Card reduce={reduce} title={t('Épargne réservée')} caption={t('Affectée à vos objectifs')} value={totals.savings} icon={PiggyBank} to="/objectifs" accent="hsl(var(--savings))" trend={trends.savings} delay={0.55} />
     </motion.div>
   );
 }

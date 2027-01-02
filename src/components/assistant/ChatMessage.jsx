@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, TriangleAlert } from 'lucide-react';
+import { ArrowRight, Sparkles, TriangleAlert } from 'lucide-react';
 import { EASE } from '@/components/dash/motion';
 import { useAppText } from '@/lib/i18n';
 
@@ -20,12 +20,17 @@ export default function ChatMessage({ message, last, onPick }) {
     <motion.div
       initial={reduce ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.4, ease: EASE }}
-      className={`flex ${mine ? 'justify-end' : 'justify-start'}`}
+      transition={{ duration: 0.2, ease: EASE }}
+      className={`flex items-end gap-2 ${mine ? 'justify-end' : 'justify-start'}`}
     >
+      {!mine && (
+        <span className="mb-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand/10 text-brand-deep" aria-label={t('Assistant SmartBudget')}>
+          <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+        </span>
+      )}
       <div
         className={`max-w-[88%] break-words rounded-2xl px-4 py-3 font-body text-[14px] leading-relaxed sm:max-w-[78%] ${
-          mine ? 'rounded-br-md bg-graphite text-ondark' : 'rounded-bl-md border border-paper-line bg-paper text-ink'
+          mine ? 'rounded-br-md bg-graphite text-ondark' : 'rounded-bl-md border border-paper-line bg-paper-soft text-ink shadow-[0_1px_2px_rgba(23,23,23,0.04)]'
         }`}
       >
         <p className="whitespace-pre-line">{message.content}</p>

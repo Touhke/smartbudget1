@@ -227,12 +227,12 @@ export default function Reports() {
           >
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={series} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
-                <CartesianGrid stroke="#E7E2D9" strokeDasharray="3 4" vertical={false} />
+                <CartesianGrid stroke="hsl(var(--paper-line))" strokeDasharray="3 4" vertical={false} />
                 <XAxis dataKey="label" tick={{ fill: '#8C877E', fontSize: 10 }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={20} />
                 <YAxis tick={{ fill: '#8C877E', fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : v)} />
                 <Tooltip content={<ChartTooltip t={t} />} cursor={{ stroke: '#171717', strokeDasharray: '4 4' }} />
-                <Area type="monotone" dataKey="income" stroke="#2F7D5B" strokeWidth={2} fill="#2F7D5B" fillOpacity={0.08} dot={false} isAnimationActive={!reduce} animationDuration={900} />
-                <Area type="monotone" dataKey="expense" stroke="#FF781F" strokeWidth={2} fill="#FF781F" fillOpacity={0.1} dot={false} isAnimationActive={!reduce} animationDuration={900} animationBegin={reduce ? 0 : 80} />
+                <Area type="monotone" dataKey="income" stroke="hsl(var(--positive))" strokeWidth={2} fill="hsl(var(--positive))" fillOpacity={0.08} dot={false} isAnimationActive={!reduce} animationDuration={650} />
+                <Area type="monotone" dataKey="expense" stroke="hsl(var(--negative))" strokeWidth={2} fill="hsl(var(--negative))" fillOpacity={0.08} dot={false} isAnimationActive={!reduce} animationDuration={650} animationBegin={reduce ? 0 : 60} />
               </AreaChart>
             </ResponsiveContainer>
           </motion.div>

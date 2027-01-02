@@ -29,8 +29,12 @@ export default function useSmartReport({ start, end }, { userId, today, version,
     if (!userId) return;
     setError('');
     setEmpty(false);
-    base44.entities.SmartReport.filter({ created_by_id: userId, start, end, language }, { sort: '-generated_at', limit: 1 }).then((page) => {
-      if (current.current === key) setState({ key, report: page.items?.[0] || null });
+    base44.entities.SmartReport.filter({ created_by_id: userId, start, end }, { sort: '-generated_at', limit: 1 }).then((page) => {
+      if (current.current === key) {
+        const saved = page.items?.[0] || null;
+        const report = saved ? { ...saved, language: saved.language || saved.narrative?.language || 'fr' } : null;
+        setState({ key, report });
+      }
     }).catch(() => {
       if (current.current === key) {
         setState({ key, report: null });
@@ -48,8 +52,14 @@ export default function useSmartReport({ start, end }, { userId, today, version,
     try {
       const { data } = await base44.functions.invoke('generateReport', { start, end, today, language });
       if (current.current !== key) return;
-      if (data.empty) setEmpty(true);
-      else setState({ key, report: data.report });
+      if (data?.empty) {
+        setState({ key, report: null });
+        setEmpty(true);
+      } else if (data?.report?.figures && data?.report?.narrative) {
+        setState({ key, report: data.report });
+      } else {
+        throw new Error('Le service a renvoyé un bilan incomplet.');
+      }
     } catch (e) {
       if (current.current === key) {
         const serverError = e.response?.data?.error;
@@ -70,7 +80,7 @@ export default function useSmartReport({ start, end }, { userId, today, version,
   return {
     report,
     loading: state.key !== key,
-    stale: Boolean(report) && report.data_version !== version,
+    stale: Boolean(report) && (report.data_version !== version || report.language !== language),
     generating,
     error,
     empty,

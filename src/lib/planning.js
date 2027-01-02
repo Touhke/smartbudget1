@@ -35,11 +35,25 @@ export function goalPlan(goal, movements, today) {
   const months = monthsUntil(goal.deadline, today);
   const pct = goal.target > 0 ? Math.max(0, Math.min(100, (allocated / goal.target) * 100)) : 0;
   const late = Boolean(goal.deadline) && goal.deadline <= today && remaining > 0;
+  const recentStart = new Date(parseISO(today).getFullYear(), parseISO(today).getMonth() - 3, 1);
+  const recentStartIso = `${recentStart.getFullYear()}-${String(recentStart.getMonth() + 1).padStart(2, '0')}-01`;
+  let recentNet = 0;
+  for (const movement of movements) {
+    if (movement.goalId !== goal.id || movement.date < recentStartIso || movement.date > today) continue;
+    if (movement.type === 'savings_in') recentNet += Number(movement.amount) || 0;
+    else if (movement.type === 'savings_out' || (movement.type === 'expense' && movement.source === 'savings')) recentNet -= Number(movement.amount) || 0;
+  }
+  const averageMonthly = Math.max(0, recentNet / 3);
+  const estimatedMonths = remaining === 0 ? 0 : months || (averageMonthly > 0 ? Math.ceil(remaining / averageMonthly) : 0);
+  const estimated = estimatedMonths ? new Date(parseISO(today).getFullYear(), parseISO(today).getMonth() + estimatedMonths, 1) : null;
+  const estimatedDate = estimated ? `${estimated.getFullYear()}-${String(estimated.getMonth() + 1).padStart(2, '0')}-${String(Math.min(parseISO(today).getDate(), new Date(estimated.getFullYear(), estimated.getMonth() + 1, 0).getDate())).padStart(2, '0')}` : null;
   return {
     allocated,
     remaining,
     months,
     monthly: months > 0 ? Math.ceil(remaining / months) : 0,
+    estimatedMonths,
+    estimatedDate,
     pct,
     late,
   };

@@ -32,7 +32,7 @@ export default function ExpenseDonut({ movements, categories, monthRange, intro,
   }, [movements, monthRange, categories]);
 
   return (
-    <div className="sb-hover-card rounded-xl border border-paper-line bg-paper-soft p-4">
+    <div className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft p-4">
       <h2 className="font-heading text-[15px] font-semibold tracking-tight text-ink">{t('Répartition des dépenses')}</h2>
       <p className="mt-1 font-body text-[11px] text-ink-faint">{fmtMonthLabel(monthRange.start)}</p>
 
@@ -69,12 +69,12 @@ export default function ExpenseDonut({ movements, categories, monthRange, intro,
             </div>
           )}
 
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+          {rows.total > 0 && <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
             <span className="font-heading text-[9px] uppercase tracking-[0.14em] text-ink-faint">{t('Total')}</span>
             <span className="mt-1 max-w-full truncate px-1 font-heading text-[11px] text-ink sm:text-[13px]">
               <CountUp value={rows.total} delay={0.4} format={(v) => fmtDZD(v)} />
             </span>
-          </div>
+          </div>}
         </div>
 
       <ul className="min-w-0 space-y-1">

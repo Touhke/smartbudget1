@@ -10,6 +10,8 @@ export default function useAssistant({ userId, today, month, language = 'fr' }) 
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const busy = useRef(false);
+  const languageRef = useRef(language);
+  languageRef.current = language;
 
   useEffect(() => {
     if (!userId) return;
@@ -21,14 +23,14 @@ export default function useAssistant({ userId, today, month, language = 'fr' }) 
       setChats(items);
       setChatId(items[0]?.id || '');
     }).catch(() => {
-      if (active) setError(appText("L'historique de l'assistant n'a pas pu être chargé.", language));
+      if (active) setError(appText("L'historique de l'assistant n'a pas pu être chargé.", languageRef.current));
     }).finally(() => {
       if (active) setLoading(false);
     });
     return () => {
       active = false;
     };
-  }, [userId, language]);
+  }, [userId]);
 
   // Renvoie false si la question n'est pas partie, pour la remettre dans le champ.
   const ask = async (question) => {
