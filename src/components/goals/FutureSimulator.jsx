@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { fmtDZD, fmtMonthLabel, isoLocal, parseISO } from '@/lib/finance';
+import { useAppText } from '@/lib/i18n';
 
 /* Avance le temps : quel mois l'objectif sera atteint selon l'effort mensuel. */
 export default function FutureSimulator({ items, today }) {
+  const t = useAppText();
   const open = items.filter((i) => i.plan.remaining > 0);
   const [goalId, setGoalId] = useState('');
   const [amounts, setAmounts] = useState({});
@@ -22,9 +24,9 @@ export default function FutureSimulator({ items, today }) {
   return (
     <section className="grid gap-6 rounded-2xl bg-graphite p-5 text-ondark sm:p-6 md:grid-cols-2 md:items-center">
       <div>
-        <h2 className="font-heading text-[16px] font-semibold">Et si vous versiez chaque mois…</h2>
+        <h2 className="font-heading text-[16px] font-semibold">{t('Et si vous versiez chaque mois…')}</h2>
         <label className="mt-4 block font-body text-[12px] text-ondark-muted">
-          Projet
+          {t('Projet')}
           <select
             value={goal.id}
             onChange={(e) => setGoalId(e.target.value)}
@@ -37,7 +39,7 @@ export default function FutureSimulator({ items, today }) {
         </label>
         <label className="mt-4 block">
           <span className="flex justify-between font-body text-[12px] text-ondark-muted">
-            Versement mensuel
+            {t('Versement mensuel')}
             <strong className="font-heading text-[14px] tabular-nums text-ondark">{fmtDZD(monthly)}</strong>
           </span>
           <input
@@ -52,12 +54,12 @@ export default function FutureSimulator({ items, today }) {
         </label>
       </div>
       <div aria-live="polite" className="md:border-l md:border-graphite-line md:pl-6">
-        <p className="font-body text-[12px] text-ondark-muted">« {goal.name} » financé en</p>
+        <p className="font-body text-[12px] text-ondark-muted">{t('« {goal} » financé en', { goal: goal.name })}</p>
         <p className="mt-1 font-heading text-[1.9rem] font-semibold leading-tight text-brand first-letter:uppercase">{fmtMonthLabel(arrival)}</p>
         <p className="mt-2 font-body text-[13px] leading-relaxed text-ondark">
-          {months} versement{months > 1 ? 's' : ''} mensuel{months > 1 ? 's' : ''}.{' '}
-          {onTime === true && 'Votre échéance est tenue.'}
-          {onTime === false && 'Trop tard pour votre échéance : augmentez le versement ou décalez la date.'}
+          {t('{months} versement(s) mensuel(s).', { months })}{' '}
+          {onTime === true && t('Votre échéance est tenue.')}
+          {onTime === false && t('Trop tard pour votre échéance : augmentez le versement ou décalez la date.')}
         </p>
       </div>
     </section>

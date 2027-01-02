@@ -4,6 +4,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { ChevronRight, Trash2 } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
 import { fmtDateShort, fmtDZD } from '@/lib/finance';
+import { useAppText } from '@/lib/i18n';
 import { EASE } from './motion';
 
 const amountText = (m) => {
@@ -20,28 +21,29 @@ const amountTone = (m) => {
 
 export default function RecentTransactions({ movements, categories, limit = 6, onChanged, intro = false, title = 'Dernières transactions' }) {
   const reduce = useReducedMotion();
+  const t = useAppText();
   const rows = (movements || []).slice(0, limit);
 
   const remove = async (id) => {
-    await base44.entities.Movement.delete(id);
+    await base44.functions.invoke('manageMovement', { action: 'delete', id });
     await onChanged?.();
   };
 
   return (
-    <div className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft p-5">
+    <div className="sb-hover-card rounded-xl border border-paper-line bg-paper-soft p-4">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-heading text-[15px] font-semibold tracking-tight text-ink">{title}</h2>
         <Link
           to="/transactions"
           className="inline-flex items-center gap-1 font-body text-[11px] text-ink-faint outline-none transition-colors hover:text-ink focus-visible:text-ink"
         >
-          Tout voir
+          {t('Tout voir')}
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>
 
       {rows.length === 0 && (
-        <p className="py-8 text-center font-body text-[12px] text-ink-faint">Aucune opération pour le moment.</p>
+        <p className="py-8 text-center font-body text-[12px] text-ink-faint">{t('Aucune opération pour le moment.')}</p>
       )}
 
       {/* Liste empilée sur mobile */}
@@ -66,7 +68,7 @@ export default function RecentTransactions({ movements, categories, limit = 6, o
               <div className="min-w-0 flex-1">
                 <p className="truncate font-body text-[13px] text-ink">{m.label}</p>
                 <p className="mt-0.5 font-body text-[11px] text-ink-faint">
-                  {fmtDateShort(m.date)} · {category?.name || (m.type === 'income' ? 'Revenu' : 'Sans catégorie')}
+                  {fmtDateShort(m.date)} · {category?.name || t(m.type === 'income' ? 'Revenu' : 'Sans catégorie')}
                 </p>
               </div>
               <span className={`shrink-0 font-heading text-[12px] tabular-nums ${amountTone(m)}`}>{amountText(m)}</span>
@@ -89,11 +91,11 @@ export default function RecentTransactions({ movements, categories, limit = 6, o
           <table className="w-full border-collapse">
             <thead>
               <tr className="border-b border-paper-line text-left font-heading text-[10px] uppercase tracking-[0.18em] text-ink-faint">
-                <th className="pb-2.5 pr-3 font-medium">Description</th>
-                <th className="pb-2.5 pr-3 font-medium">Catégorie</th>
-                <th className="pb-2.5 pr-3 font-medium">Date</th>
-                <th className="pb-2.5 pl-3 text-right font-medium">Montant</th>
-                <th className="pb-2.5 pl-2" aria-label="Actions" />
+                <th className="pb-2.5 pr-3 font-medium">{t('Description')}</th>
+                <th className="pb-2.5 pr-3 font-medium">{t('Catégorie')}</th>
+                <th className="pb-2.5 pr-3 font-medium">{t('Date')}</th>
+                <th className="pb-2.5 pl-3 text-right font-medium">{t('Montant')}</th>
+                <th className="pb-2.5 pl-2" aria-label={t('Actions')} />
               </tr>
             </thead>
             <tbody>
@@ -119,7 +121,7 @@ export default function RecentTransactions({ movements, categories, limit = 6, o
                         <span className="truncate font-body text-[13px] text-ink">{m.label}</span>
                       </div>
                     </td>
-                    <td className="py-3 pr-3 font-body text-[12px] text-ink-muted">{category?.name || (m.type === 'income' ? 'Revenu' : 'Sans catégorie')}</td>
+                    <td className="py-3 pr-3 font-body text-[12px] text-ink-muted">{category?.name || t(m.type === 'income' ? 'Revenu' : 'Sans catégorie')}</td>
                     <td className="py-3 pr-3 font-body text-[12px] text-ink-faint">{fmtDateShort(m.date)}</td>
                     <td className={`py-3 pl-3 text-right font-heading text-[13px] tabular-nums ${amountTone(m)}`}>{amountText(m)}</td>
                     <td className="py-3 pl-2 text-right">

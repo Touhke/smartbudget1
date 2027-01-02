@@ -2,7 +2,7 @@ import React, { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { useI18n } from '@/lib/i18n';
 import PillarVisual from './PillarVisual';
-import { fadeSide, fadeUp, viewportOnce } from './motionPresets';
+import { fadeSide, fadeUp } from './motionPresets';
 
 function Pillar({ pillar, index }) {
   const reduce = useReducedMotion();

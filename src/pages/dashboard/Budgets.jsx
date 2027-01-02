@@ -11,11 +11,14 @@ import BudgetPulse from '@/components/budgets/BudgetPulse';
 import EnvelopeCard from '@/components/budgets/EnvelopeCard';
 import { budgetUsage, fmtDZD, fmtMonthLabel } from '@/lib/finance';
 import { ofMonth } from '@/lib/planning';
+import { useAppText, useI18n } from '@/lib/i18n';
 
 export default function Budgets() {
   const { finance } = useOutletContext();
   const { budgets, categories, movements, loading, selectedMonth, monthRange, today, reload } = finance;
   const { toast } = useToast();
+  const t = useAppText();
+  const { lang } = useI18n();
   const [editing, setEditing] = useState(null); // null, 'new' ou une enveloppe
   const [busy, setBusy] = useState(false);
   const monthLabel = fmtMonthLabel(monthRange.start);
@@ -48,7 +51,7 @@ export default function Budgets() {
       await reload();
       toast({ title, description });
     } catch {
-      toast({ title: 'Modification impossible', description: 'Réessayez dans un instant.', variant: 'destructive' });
+      toast({ title: t('Modification impossible'), description: t('Réessayez dans un instant.'), variant: 'destructive' });
     } finally {
       setBusy(false);
     }
@@ -62,8 +65,8 @@ export default function Budgets() {
             .filter((b) => b.month === previousMonth)
             .map(({ categoryId, limit, alertAt }) => ({ categoryId, limit, alertAt, month: selectedMonth }))
         ),
-      'Enveloppes reprises',
-      `Votre budget ${ofMonth(monthLabel)} est prêt.`
+      t('Enveloppes reprises'),
+      t('Votre budget {month} est prêt.', { month: lang === 'en' ? monthLabel : ofMonth(monthLabel) })
     );
 
   // L'enveloppe la mieux garnie qui peut absorber tout le dépassement.
@@ -81,18 +84,18 @@ export default function Budgets() {
           { id: row.budget.id, limit: row.budget.limit + need },
           { id: donor.budget.id, limit: donor.budget.limit - need },
         ]),
-      'Enveloppes rééquilibrées',
-      `${fmtDZD(need)} déplacés, budget total inchangé.`
+      t('Enveloppes rééquilibrées'),
+      t('{amount} déplacés, budget total inchangé.', { amount: fmtDZD(need) })
     );
   };
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Budgets" subtitle={`Vos enveloppes ${ofMonth(monthLabel)}. Suivez les dépenses et le montant disponible dans chaque catégorie.`}>
+      <PageHeader title={t('Budgets')} subtitle={t('Vos enveloppes {month}. Suivez les dépenses et le montant disponible dans chaque catégorie.', { month: lang === 'en' ? monthLabel : ofMonth(monthLabel) })}>
         {!loading && (
           <button type="button" className={brandButton} onClick={() => setEditing('new')}>
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            Nouvelle enveloppe
+            {t('Nouvelle enveloppe')}
           </button>
         )}
       </PageHeader>
@@ -105,14 +108,14 @@ export default function Budgets() {
         </div>
       ) : rows.length === 0 ? (
         <div className="rounded-2xl border border-paper-line bg-paper-soft px-6 py-12 text-center">
-          <h2 className="font-heading text-[18px] font-semibold text-ink">Préparez {monthLabel}</h2>
+          <h2 className="font-heading text-[18px] font-semibold text-ink">{t('Préparez {month}', { month: monthLabel })}</h2>
           <p className="mx-auto mt-2 max-w-md font-body text-[13px] leading-relaxed text-ink-muted">
-            Répartissez votre argent par catégorie pour savoir combien vous pouvez dépenser chaque jour.
+            {t('Répartissez votre argent par catégorie pour savoir combien vous pouvez dépenser chaque jour.')}
           </p>
           {previousMonth && (
             <button type="button" disabled={busy} onClick={copyPrevious} className={`mt-5 ${lineButton}`}>
               <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-              Reprendre les enveloppes {ofMonth(fmtMonthLabel(`${previousMonth}-01`))}
+              {t('Reprendre les enveloppes {month}', { month: lang === 'en' ? fmtMonthLabel(`${previousMonth}-01`) : ofMonth(fmtMonthLabel(`${previousMonth}-01`)) })}
             </button>
           )}
         </div>
@@ -137,7 +140,7 @@ export default function Budgets() {
                     donor={donor && { name: donor.category?.name || 'Sans catégorie' }}
                     onEdit={() => setEditing(row.budget)}
                     onCover={() => cover(row, donor)}
-                    onDelete={() => run(() => base44.entities.Budget.delete(row.budget.id), 'Enveloppe supprimée', `${row.category?.name || 'Sans catégorie'} retirée du budget ${monthLabel}.`)}
+                    onDelete={() => run(() => base44.entities.Budget.delete(row.budget.id), t('Enveloppe supprimée'), t('{category} retirée du budget {month}.', { category: row.category?.name || t('Sans catégorie'), month: monthLabel }))}
                   />
                 </Reveal>
               );

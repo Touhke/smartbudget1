@@ -1,19 +1,21 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { Pencil, Repeat2, Trash2 } from 'lucide-react';
+import { CalendarDays, Pencil, Repeat2, Trash2 } from 'lucide-react';
 import { iconButton } from '@/components/dash/formStyles';
-import { flowLabel, fmtDZD, parseISO } from '@/lib/finance';
+import { appLocale, flowLabel, fmtDZD, parseISO } from '@/lib/finance';
 import { EASE } from '@/components/dash/motion';
+import { useAppText } from '@/lib/i18n';
 
 const SIGN = { income: '+', expense: '−', savings_in: '→', savings_out: '←' };
 const TONE = { income: 'text-positive', expense: 'text-ink', savings_in: 'text-brand-ink', savings_out: 'text-brand-ink' };
 
 const dayLabel = (iso) =>
-  parseISO(iso).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  parseISO(iso).toLocaleDateString(appLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
 
 /* Journal groupé par jour, avec le total dépensé de chaque journée. */
 export default function DayJournal({ rows, categories, busyId, onEdit, onRepeat, onDelete, empty }) {
   const reduce = useReducedMotion();
+  const t = useAppText();
   const groups = [];
   rows.forEach((m) => {
     const last = groups[groups.length - 1];
@@ -23,21 +25,34 @@ export default function DayJournal({ rows, categories, busyId, onEdit, onRepeat,
 
   if (groups.length === 0) {
     return (
-      <p className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft px-6 py-12 text-center font-body text-[13px] text-ink-muted">{empty}</p>
+      <p className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft px-6 py-12 text-center font-body text-[13px] text-ink-muted">{t(empty)}</p>
     );
   }
 
   return (
-    <div className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft px-4 sm:px-5">
+    <div className="sb-hover-card rounded-xl border border-paper-line bg-paper-soft px-3 sm:px-4">
       {groups.map((group) => {
         const spent = group.items.filter((m) => m.type === 'expense').reduce((s, m) => s + m.amount, 0);
         return (
-          <section key={group.date} className="border-b border-paper-line py-4 last:border-0">
-            <div className="flex items-baseline justify-between gap-3">
-              <h3 className="font-heading text-[13px] font-semibold text-ink first-letter:uppercase">{dayLabel(group.date)}</h3>
-              {spent > 0 && <span className="font-body text-[11px] tabular-nums text-ink-muted">{fmtDZD(spent)} dépensés</span>}
-            </div>
-            <ul className="mt-1">
+          <section key={group.date} className="border-b border-paper-line py-2 last:border-0">
+                <header className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-paper px-3 py-2.5">
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-paper-soft text-brand-deep">
+                      <CalendarDays className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="truncate font-heading text-[13px] font-semibold text-ink first-letter:uppercase">{dayLabel(group.date)}</h3>
+                      <p className="font-body text-[10px] text-ink-muted">{t('{count} transaction(s)', { count: group.items.length })}</p>
+                    </div>
+                  </div>
+                  {spent > 0 && (
+                    <div className="text-right">
+                      <p className="font-heading text-[12px] font-semibold tabular-nums text-ink">{fmtDZD(spent)}</p>
+                      <p className="font-body text-[10px] text-ink-muted">{t('dépenses du jour')}</p>
+                    </div>
+                  )}
+                </header>
+                <ul className="mt-1 divide-y divide-paper-line/70">
               {group.items.map((m, index) => {
                 const category = categories.find((c) => c.id === m.categoryId);
                 const color = category?.color || (m.type === 'income' ? '#2F7D5B' : m.type.startsWith('savings') ? '#547D8C' : '#E96820');
@@ -48,24 +63,29 @@ export default function DayJournal({ rows, categories, busyId, onEdit, onRepeat,
                     animate={{ opacity: 1, x: 0 }}
                     whileHover={reduce ? undefined : { x: 3 }}
                     transition={{ duration: 0.25, delay: reduce ? 0 : index * 0.035, ease: EASE }}
-                    className="flex flex-wrap items-center gap-x-3 rounded-lg py-2 transition-colors hover:bg-paper/70"
+                    className="flex flex-wrap items-center gap-x-3 rounded-lg px-2 py-3 transition-colors hover:bg-paper/70"
                   >
-                    <span className="ml-1 h-3 w-3 shrink-0 rounded-full ring-2 ring-white shadow-sm" style={{ backgroundColor: color }} aria-hidden="true" />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-body text-[13px] text-ink">{m.label}</p>
-                      <p className="truncate font-body text-[11px] text-ink-muted">{category?.name || flowLabel(m)}</p>
-                    </div>
-                    <span className={`font-heading text-[13px] tabular-nums ${TONE[m.type]}`}>
-                      {SIGN[m.type]} {fmtDZD(m.amount)}
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-paper">
+                      <span className="h-3 w-3 rounded-full ring-2 ring-white shadow-sm" style={{ backgroundColor: color }} aria-hidden="true" />
                     </span>
-                    <div className="flex w-full justify-end sm:w-auto">
-                      <button type="button" disabled={busyId === m.id} onClick={() => onRepeat(m)} className={iconButton} title="Refaire aujourd'hui" aria-label={`Refaire ${m.label} aujourd'hui`}>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-body text-[13px] font-medium text-ink">{m.label}</p>
+                      <div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5">
+                        <span className="truncate font-body text-[11px] text-ink-muted">{category?.name || t(flowLabel(m))}</span>
+                        {category && <span className="rounded bg-paper px-1.5 py-0.5 font-body text-[9px] text-ink-faint">{t(flowLabel(m))}</span>}
+                      </div>
+                    </div>
+                    <div className="ml-auto flex shrink-0 items-center gap-1.5">
+                      <span className={`mr-1 whitespace-nowrap font-heading text-[13px] font-semibold tabular-nums ${TONE[m.type]}`}>
+                        {SIGN[m.type]} {fmtDZD(m.amount)}
+                      </span>
+                      <button type="button" disabled={busyId === m.id} onClick={() => onRepeat(m)} className={iconButton} title={t("Refaire aujourd'hui")} aria-label={t("Refaire {label} aujourd'hui", { label: m.label })}>
                         <Repeat2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
-                      <button type="button" onClick={() => onEdit(m)} className={iconButton} title="Modifier" aria-label={`Modifier ${m.label}`}>
+                      <button type="button" onClick={() => onEdit(m)} className={iconButton} title={t('Modifier')} aria-label={t('Modifier {label}', { label: m.label })}>
                         <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
-                      <button type="button" disabled={busyId === m.id} onClick={() => onDelete(m)} className={iconButton} title="Supprimer" aria-label={`Supprimer ${m.label}`}>
+                      <button type="button" disabled={busyId === m.id} onClick={() => onDelete(m)} className={iconButton} title={t('Supprimer')} aria-label={t('Supprimer {label}', { label: m.label })}>
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>

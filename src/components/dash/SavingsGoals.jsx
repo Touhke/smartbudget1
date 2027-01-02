@@ -6,34 +6,35 @@ import { fmtDZD, goalAllocated } from '@/lib/finance';
 import CountUp from './CountUp';
 import { EASE } from './motion';
 import { goalProgressColor } from './icons';
+import { useAppText } from '@/lib/i18n';
 
 export default function SavingsGoals({ movements, goals, intro = false, compact = false }) {
   const reduce = useReducedMotion();
+  const t = useAppText();
   const list = (goals || []).slice(0, compact ? 2 : 3);
 
   return (
-    <div className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft p-5">
+    <div className="sb-hover-card rounded-xl border border-paper-line bg-paper-soft p-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-heading text-[15px] font-semibold tracking-tight text-ink">Objectifs d'épargne</h2>
+        <h2 className="font-heading text-[15px] font-semibold tracking-tight text-ink">{t("Objectifs d'épargne")}</h2>
         <Link
           to="/objectifs"
           className="inline-flex items-center gap-1 font-body text-[11px] text-ink-faint outline-none transition-colors hover:text-ink focus-visible:text-ink"
         >
-          Gérer
+          {t('Gérer')}
           <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
         </Link>
       </div>
 
       <ul className={`mt-3 ${compact ? 'space-y-3' : 'space-y-5'}`}>
         {list.length === 0 && (
-          <li className="py-4 text-center font-body text-[12px] text-ink-faint">Aucun objectif pour le moment.</li>
+          <li className="py-4 text-center font-body text-[12px] text-ink-faint">{t('Aucun objectif pour le moment.')}</li>
         )}
 
         {list.map((goal, index) => {
           const allocated = goalAllocated(movements || [], goal.id);
-          const pct = goal.target > 0 ? Math.min(100, Math.round((allocated / goal.target) * 100)) : 0;
+          const pct = goal.target > 0 ? Math.max(0, Math.min(100, Math.round((allocated / goal.target) * 100))) : 0;
           const accent = goalProgressColor(pct);
-          const done = pct >= 100;
           const delay = reduce ? 0 : intro ? 1.2 + index * 0.09 : index * 0.07;
 
           return (
@@ -50,7 +51,7 @@ export default function SavingsGoals({ movements, goals, intro = false, compact 
                 </motion.span>
 
                 <p className="min-w-0 flex-1 truncate font-body text-[13px] text-ink">{goal.name}</p>
-                <span className={`font-heading text-[11px] ${done ? 'text-brand-deep' : 'text-ink-muted'}`}>
+                <span className="font-heading text-[11px]" style={{ color: accent }}>
                   <CountUp value={pct} delay={delay + 0.1} format={(v) => `${Math.round(v)} %`} />
                 </span>
               </div>
@@ -66,7 +67,7 @@ export default function SavingsGoals({ movements, goals, intro = false, compact 
               </div>
 
               <p className="mt-1.5 font-body text-[11px] text-ink-faint">
-                {fmtDZD(allocated)} sur {fmtDZD(goal.target)}
+                {fmtDZD(allocated)} {t('sur')} {fmtDZD(goal.target)}
               </p>
             </li>
           );

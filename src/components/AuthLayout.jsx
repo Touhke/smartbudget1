@@ -4,8 +4,10 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft } from "lucide-react";
 import AuthStory from "@/components/auth/AuthStory";
 import { AuthBanner } from "@/components/auth/AuthVisual";
+import { useAppText } from '@/lib/i18n';
 
 export default function AuthLayout({ variant = "signin", icon: Icon, title, subtitle, footer, children }) {
+  const t = useAppText();
   const reduce = useReducedMotion();
 
   return (
@@ -26,7 +28,7 @@ export default function AuthLayout({ variant = "signin", icon: Icon, title, subt
               className="ml-auto inline-flex items-center gap-2 rounded-full border border-transparent px-1 py-1 font-heading text-[10px] uppercase tracking-[0.22em] text-ink-faint transition-colors duration-300 hover:text-ink focus-visible:border-brand focus-visible:text-ink focus-visible:outline-none"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              Retour à l'accueil
+              {t("Retour à l'accueil")}
             </Link>
           </div>
 

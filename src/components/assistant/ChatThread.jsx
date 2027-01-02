@@ -2,9 +2,11 @@ import React, { useEffect, useRef } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import ChatMessage from './ChatMessage';
 import ChatStart from './ChatStart';
+import { useAppText } from '@/lib/i18n';
 
 function Thinking() {
   const reduce = useReducedMotion();
+  const t = useAppText();
   return (
     <div role="status" className="flex w-fit items-center gap-2.5 rounded-2xl rounded-bl-md border border-paper-line bg-paper px-4 py-3">
       <span className="flex gap-1" aria-hidden="true">
@@ -17,7 +19,7 @@ function Thinking() {
           />
         ))}
       </span>
-      <span className="font-body text-[13px] text-ink-muted">Lecture de vos chiffres…</span>
+      <span className="font-body text-[13px] text-ink-muted">{t('Je prépare ma réponse…')}</span>
     </div>
   );
 }
@@ -25,6 +27,7 @@ function Thinking() {
 export default function ChatThread({ messages, pending, error, onPick }) {
   const box = useRef(null);
   const reduce = useReducedMotion();
+  const t = useAppText();
 
   useEffect(() => {
     box.current?.scrollTo({ top: box.current.scrollHeight, behavior: reduce ? 'auto' : 'smooth' });
@@ -42,7 +45,7 @@ export default function ChatThread({ messages, pending, error, onPick }) {
           <Thinking />
         </>
       )}
-      {error && <p role="alert" className="font-body text-[13px] text-negative">{error}</p>}
+      {error && <p role="alert" className="font-body text-[13px] text-negative">{t(error)}</p>}
     </div>
   );
 }

@@ -4,7 +4,7 @@
   "properties": {
     "label": {
       "type": "string",
-      "description": "Libell\u00e9 de l'op\u00e9ration"
+      "description": "Libellé de l'opération"
     },
     "amount": {
       "type": "number",
@@ -27,7 +27,7 @@
         "savings"
       ],
       "default": "account",
-      "description": "Compte courant ou \u00e9pargne affect\u00e9e"
+      "description": "Compte courant ou épargne affectée"
     },
     "categoryId": {
       "type": "string"
@@ -48,41 +48,22 @@
   ],
   "rls": {
     "read": {
-      "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "created_by_id": "{{user.id}}"
     },
-    "create": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
     "update": {
-      "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     },
     "delete": {
-      "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "user_condition": {
+        "role": "admin"
+      }
     }
   }
 }

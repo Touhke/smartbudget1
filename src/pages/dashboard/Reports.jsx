@@ -1,13 +1,16 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowDownRight, ArrowUpRight } from 'lucide-react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
+import { useAppText } from '@/lib/i18n';
 import SmartReportDetail from '@/components/report/SmartReportDetail';
 import PageHeader from '@/components/dash/PageHeader';
 import Reveal from '@/components/dash/Reveal';
 import CountUp from '@/components/dash/CountUp';
 import {
   comparableRange,
+  appLocale,
   fmtDate,
   fmtDZD,
   flowsInRange,
@@ -15,7 +18,6 @@ import {
   parseISO,
   rangeFor,
 } from '@/lib/finance';
-import { EASE } from '@/components/dash/motion';
 
 const MODES = [
   { key: 'month', label: 'Mois' },
@@ -24,7 +26,7 @@ const MODES = [
   { key: 'custom', label: 'Période' },
 ];
 
-function ChartTooltip({ active, payload, label }) {
+function ChartTooltip({ active, payload, label, t }) {
   if (!active || !payload || !payload.length) return null;
   return (
     <div className="rounded-xl border border-paper-line bg-paper-soft px-3 py-2 shadow-md">
@@ -32,7 +34,7 @@ function ChartTooltip({ active, payload, label }) {
       {payload.map((entry) => (
         <p key={entry.dataKey} className="mt-1 flex items-center gap-2 font-body text-[12px] text-ink">
           <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: entry.stroke }} aria-hidden="true" />
-          <span className="text-ink-muted">{entry.dataKey === 'income' ? 'Revenus' : 'Dépenses'}</span>
+          <span className="text-ink-muted">{t(entry.dataKey === 'income' ? 'Revenus' : 'Dépenses')}</span>
           <span className="ml-auto font-heading">{fmtDZD(entry.value)}</span>
         </p>
       ))}
@@ -50,8 +52,8 @@ function bucketSeries(movements, range) {
   const cur = new Date(s.getFullYear(), s.getMonth(), s.getDate());
 
   const fmtLabel = (d) => {
-    if (step === 'month') return d.toLocaleDateString('fr-FR', { month: 'short' });
-    return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
+    if (step === 'month') return d.toLocaleDateString(appLocale(), { month: 'short' });
+    return d.toLocaleDateString(appLocale(), { day: '2-digit', month: 'short' });
   };
 
   while (cur <= e) {
@@ -70,20 +72,25 @@ function bucketSeries(movements, range) {
 
 export default function Reports() {
   const { finance, intro } = useOutletContext();
-  const { movements, today, loading } = finance;
+  const t = useAppText();
+  const { movements, today, loading, selectedMonth } = finance;
   const reduce = useReducedMotion();
   const [mode, setMode] = useState('month');
   const [customStart, setCustomStart] = useState('');
   const [customEnd, setCustomEnd] = useState('');
   const [params] = useSearchParams();
+  const appliedLink = useRef('');
 
   // Lien « ?start=…&end=… » depuis le tableau de bord ou l'assistant.
   const linkStart = params.get('start');
   const linkEnd = params.get('end');
   useEffect(() => {
+    const signature = `${linkStart || ''}|${linkEnd || ''}`;
+    if (signature === appliedLink.current) return;
+    appliedLink.current = signature;
     const isDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
     if (!isDate(linkStart) || !isDate(linkEnd) || linkStart > linkEnd) return;
-    const month = rangeFor('month', today);
+    const month = rangeFor('month', `${selectedMonth}-01`);
     if (linkStart === month.start && linkEnd === month.end) {
       setMode('month');
       return;
@@ -91,7 +98,7 @@ export default function Reports() {
     setMode('custom');
     setCustomStart(linkStart);
     setCustomEnd(linkEnd);
-  }, [linkStart, linkEnd, today]);
+  }, [linkStart, linkEnd, selectedMonth]);
 
   const range = useMemo(() => {
     if (mode === 'custom') {
@@ -99,8 +106,8 @@ export default function Reports() {
       const e = customEnd || customStart || today;
       return { start: s, end: e };
     }
-    return rangeFor(mode, today);
-  }, [mode, today, customStart, customEnd]);
+    return rangeFor(mode, `${selectedMonth}-01`);
+  }, [mode, selectedMonth, today, customStart, customEnd]);
 
   const prevRange = useMemo(() => comparableRange(range, today), [range, today]);
 
@@ -118,27 +125,30 @@ export default function Reports() {
     {
       label: 'Revenus',
       value: cur.income,
+      previous: prev.income,
       tone: 'text-positive',
+      accent: 'bg-positive',
       delta: pct(cur.income, prev.income),
       good: cur.income >= prev.income,
-      prevLabel: `${fmtDZD(prev.income)} au trimestre/précédent`,
     },
     {
       label: 'Dépenses',
       value: cur.expense,
-      tone: 'text-negative',
+      previous: prev.expense,
+      tone: 'text-brand-ink',
+      accent: 'bg-brand',
       delta: pct(cur.expense, prev.expense),
       good: cur.expense <= prev.expense,
-      prevLabel: `${fmtDZD(prev.expense)} au trimestre/précédent`,
     },
     {
       label: 'Reste après épargne',
       value: cur.net,
+      previous: prev.net,
       tone: 'text-ink',
+      accent: 'bg-graphite',
       // Un pourcentage n'a pas de sens quand le montant change de signe.
       delta: cur.net >= 0 && prev.net > 0 ? pct(cur.net, prev.net) : null,
       good: cur.net >= prev.net,
-      prevLabel: `${fmtDZD(prev.net)} au trimestre/précédent`,
     },
   ];
 
@@ -147,9 +157,9 @@ export default function Reports() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Analyse"
-        title="Rapports & analyses"
-        subtitle={`Comparé à la période du ${fmtDate(prevRange.start)} au ${fmtDate(prevRange.end)}.`}
+        eyebrow={t('Analyse')}
+        title={t('Rapports & analyses')}
+        subtitle={t('Comparé à la période du {start} au {end}.', { start: fmtDate(prevRange.start), end: fmtDate(prevRange.end) })}
       />
 
       <Reveal y={16}>
@@ -161,7 +171,7 @@ export default function Reports() {
                   key={m.key}
                   type="button"
                   onClick={() => setMode(m.key)}
-                  className={`relative rounded-md px-3 py-1.5 font-heading text-[10px] uppercase tracking-[0.12em] outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-brand ${
+                  className={`relative min-h-10 rounded-md px-3 py-1.5 font-heading text-[10px] uppercase tracking-[0.12em] outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-brand ${
                     mode === m.key ? 'text-graphite' : 'text-ink-faint hover:text-ink'
                   }`}
                   aria-pressed={mode === m.key}
@@ -173,7 +183,7 @@ export default function Reports() {
                       transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                     />
                   )}
-                  <span className="relative z-10">{m.label}</span>
+                  <span className="relative z-10">{t(m.label)}</span>
                 </button>
               ))}
             </div>
@@ -181,7 +191,7 @@ export default function Reports() {
             {mode === 'custom' ? (
               <div className="flex flex-wrap items-center gap-2">
                 <label className="flex items-center gap-2 font-body text-[11px] text-ink-muted">
-                  Du
+                  {t('Du')}
                   <input
                     type="date"
                     value={customStart}
@@ -191,7 +201,7 @@ export default function Reports() {
                   />
                 </label>
                 <label className="flex items-center gap-2 font-body text-[11px] text-ink-muted">
-                  au
+                  {t('au')}
                   <input
                     type="date"
                     value={customEnd}
@@ -203,8 +213,8 @@ export default function Reports() {
               </div>
             ) : (
               <p className="font-body text-[11px] text-ink-faint">
-                {parseISO(range.start).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })} →{' '}
-                {parseISO(range.end).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric' })}
+                {parseISO(range.start).toLocaleDateString(appLocale(), { day: '2-digit', month: 'short', year: 'numeric' })} →{' '}
+                {parseISO(range.end).toLocaleDateString(appLocale(), { day: '2-digit', month: 'short', year: 'numeric' })}
               </p>
             )}
           </div>
@@ -220,7 +230,7 @@ export default function Reports() {
                 <CartesianGrid stroke="#E7E2D9" strokeDasharray="3 4" vertical={false} />
                 <XAxis dataKey="label" tick={{ fill: '#8C877E', fontSize: 10 }} axisLine={false} tickLine={false} interval="preserveStartEnd" minTickGap={20} />
                 <YAxis tick={{ fill: '#8C877E', fontSize: 10 }} axisLine={false} tickLine={false} tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : v)} />
-                <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#171717', strokeDasharray: '4 4' }} />
+                <Tooltip content={<ChartTooltip t={t} />} cursor={{ stroke: '#171717', strokeDasharray: '4 4' }} />
                 <Area type="monotone" dataKey="income" stroke="#2F7D5B" strokeWidth={2} fill="#2F7D5B" fillOpacity={0.08} dot={false} isAnimationActive={!reduce} animationDuration={900} />
                 <Area type="monotone" dataKey="expense" stroke="#FF781F" strokeWidth={2} fill="#FF781F" fillOpacity={0.1} dot={false} isAnimationActive={!reduce} animationDuration={900} animationBegin={reduce ? 0 : 80} />
               </AreaChart>
@@ -232,18 +242,23 @@ export default function Reports() {
       <div className="grid gap-4 sm:grid-cols-3">
         {cards.map((item, index) => (
           <Reveal key={item.label} delay={0.08 + index * 0.06} y={14}>
-            <div className="rounded-2xl border border-paper-line bg-paper-soft p-5">
-              <p className="font-heading text-[10px] uppercase tracking-[0.22em] text-ink-faint">{item.label}</p>
-              <p className={`mt-3 font-heading text-[1.35rem] ${item.tone}`}>
-                <CountUp value={item.value} format={(v) => fmtDZD(v)} />
-              </p>
-              <div className="mt-2 flex items-center justify-between">
-                <span className="font-body text-[10px] text-ink-faint">vs période précédente</span>
+            <div className="relative h-full overflow-hidden rounded-xl border border-paper-line bg-paper-soft p-4 sm:p-5">
+              <span className={`absolute inset-x-0 top-0 h-1 ${item.accent}`} />
+              <div className="flex items-center justify-between gap-3">
+                <p className="font-heading text-[10px] uppercase tracking-[0.18em] text-ink-muted">{t(item.label)}</p>
                 {item.delta !== null && Number.isFinite(item.delta) && (
-                  <span className={`font-heading text-[11px] ${item.good ? 'text-positive' : 'text-negative'}`}>
-                    {item.delta >= 0 ? '+' : '−'} {Math.abs(item.delta)} %
+                  <span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 font-heading text-[11px] tabular-nums ${item.good ? 'bg-positive/10 text-positive' : 'bg-negative/10 text-negative'}`}>
+                    {item.delta >= 0 ? <ArrowUpRight className="h-3 w-3" aria-hidden="true" /> : <ArrowDownRight className="h-3 w-3" aria-hidden="true" />}
+                    {Math.abs(item.delta)} %
                   </span>
                 )}
+              </div>
+              <p className={`mt-4 font-heading text-[1.45rem] font-semibold leading-none tabular-nums ${item.tone}`}>
+                <CountUp value={item.value} format={(v) => fmtDZD(v)} />
+              </p>
+              <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 border-t border-paper-line pt-3">
+                <span className="font-body text-[10px] text-ink-muted">{t('Période précédente')}</span>
+                <span className="font-heading text-[12px] tabular-nums text-ink">{fmtDZD(item.previous)}</span>
               </div>
             </div>
           </Reveal>
@@ -251,43 +266,6 @@ export default function Reports() {
       </div>
 
       <SmartReportDetail range={range} finance={finance} />
-
-      <Reveal y={16}>
-        <div className="rounded-2xl border border-paper-line bg-graphite p-5">
-          <h2 className="font-heading text-[15px] font-semibold tracking-tight text-ondark">Comparatif période précédente</h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div>
-              <p className="font-heading text-[10px] uppercase tracking-[0.22em] text-ondark-faint">Période actuelle</p>
-              <div className="mt-3 space-y-2">
-                <Row label="Revenus" value={cur.income} tone="text-positive" />
-                <Row label="Dépenses" value={cur.expense} tone="text-brand" />
-                <Row label="Reste après épargne" value={cur.net} tone="text-ondark" />
-              </div>
-            </div>
-            <div className="sm:border-l sm:border-white/10 sm:pl-5">
-              <p className="font-heading text-[10px] uppercase tracking-[0.22em] text-ondark-faint">Période précédente</p>
-              {prev.count === 0 ? (
-                <p className="mt-3 font-body text-[12px] text-ondark-muted">Aucune opération enregistrée : pas de comparaison possible.</p>
-              ) : (
-                <div className="mt-3 space-y-2">
-                  <Row label="Revenus" value={prev.income} tone="text-positive-soft" />
-                  <Row label="Dépenses" value={prev.expense} tone="text-brand-soft" />
-                  <Row label="Reste après épargne" value={prev.net} tone="text-ondark-muted" />
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </Reveal>
-    </div>
-  );
-}
-
-function Row({ label, value, tone }) {
-  return (
-    <div className="flex items-center justify-between font-body text-[12px]">
-      <span className="text-ondark-muted">{label}</span>
-      <span className={`font-heading ${tone}`}>{fmtDZD(value)}</span>
     </div>
   );
 }

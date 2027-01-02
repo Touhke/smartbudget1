@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { fmtDate, fmtDZD, inRange, parseISO } from '@/lib/finance';
+import { useAppText } from '@/lib/i18n';
 
 const WEEK = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
 
@@ -13,6 +14,7 @@ const heat = (ratio) => {
 
 /* Chaque jour se colore selon ses dépenses ; un clic filtre le journal. */
 export default function SpendingCalendar({ movements, range, today, selected, onSelect }) {
+  const t = useAppText();
   const { days, offset, max } = useMemo(() => {
     const totals = {};
     movements.forEach((m) => {
@@ -27,7 +29,7 @@ export default function SpendingCalendar({ movements, range, today, selected, on
 
   return (
     <section className="rounded-2xl border border-paper-line bg-paper-soft p-4">
-      <h2 className="font-heading text-[14px] font-semibold text-ink">Le mois en un regard</h2>
+      <h2 className="font-heading text-[14px] font-semibold text-ink">{t('Le mois en un regard')}</h2>
       <div className="mt-3 grid grid-cols-7 gap-1 text-center">
         {WEEK.map((d, i) => (
           <span key={i} className="pb-1 font-body text-[11px] text-ink-faint">{d}</span>
@@ -50,7 +52,7 @@ export default function SpendingCalendar({ movements, range, today, selected, on
         ))}
       </div>
       <p className="mt-3 font-body text-[11px] leading-relaxed text-ink-muted">
-        Plus la case est orange, plus vous avez dépensé. Touchez un jour pour l'isoler.
+        {t("Plus la case est orange, plus vous avez dépensé. Touchez un jour pour l'isoler.")}
       </p>
     </section>
   );

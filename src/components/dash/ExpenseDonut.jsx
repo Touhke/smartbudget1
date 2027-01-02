@@ -3,6 +3,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer, Sector } from 'recharts';
 import { useReducedMotion } from 'framer-motion';
 import { expenseByCategory, fmtDZD, fmtMonthLabel } from '@/lib/finance';
 import CountUp from './CountUp';
+import { useAppText } from '@/lib/i18n';
 
 const renderActive = (props) => {
   const { cx, cy, innerRadius, outerRadius, startAngle, endAngle, fill } = props;
@@ -21,6 +22,7 @@ const renderActive = (props) => {
 
 export default function ExpenseDonut({ movements, categories, monthRange, intro, compact = false }) {
   const reduce = useReducedMotion();
+  const t = useAppText();
   const [active, setActive] = useState(null);
 
   const rows = useMemo(() => {
@@ -30,11 +32,11 @@ export default function ExpenseDonut({ movements, categories, monthRange, intro,
   }, [movements, monthRange, categories]);
 
   return (
-    <div className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft p-5">
-      <h2 className="font-heading text-[15px] font-semibold tracking-tight text-ink">Répartition des dépenses</h2>
+    <div className="sb-hover-card rounded-xl border border-paper-line bg-paper-soft p-4">
+      <h2 className="font-heading text-[15px] font-semibold tracking-tight text-ink">{t('Répartition des dépenses')}</h2>
       <p className="mt-1 font-body text-[11px] text-ink-faint">{fmtMonthLabel(monthRange.start)}</p>
 
-      <div className="mt-3 grid grid-cols-[minmax(112px,0.9fr)_minmax(0,1.1fr)] items-center gap-2 sm:gap-4">
+      <div className="mt-2 grid grid-cols-[minmax(104px,0.85fr)_minmax(0,1.15fr)] items-center gap-1 sm:gap-3">
         <div className={`relative w-full ${compact ? 'h-[158px]' : 'h-[190px]'}`}>
           {rows.total > 0 ? (
             <ResponsiveContainer width="100%" height="100%">
@@ -63,12 +65,12 @@ export default function ExpenseDonut({ movements, categories, monthRange, intro,
             </ResponsiveContainer>
           ) : (
             <div className="flex h-full items-center justify-center text-center font-body text-[11px] text-ink-faint">
-              Aucune dépense ce mois-ci.
+              {t('Aucune dépense ce mois-ci.')}
             </div>
           )}
 
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <span className="font-heading text-[9px] uppercase tracking-[0.14em] text-ink-faint">Total</span>
+            <span className="font-heading text-[9px] uppercase tracking-[0.14em] text-ink-faint">{t('Total')}</span>
             <span className="mt-1 max-w-full truncate px-1 font-heading text-[11px] text-ink sm:text-[13px]">
               <CountUp value={rows.total} delay={0.4} format={(v) => fmtDZD(v)} />
             </span>

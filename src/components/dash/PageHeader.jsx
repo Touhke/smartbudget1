@@ -1,9 +1,11 @@
 import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { useAppText } from '@/lib/i18n';
 import { EASE } from './motion';
 
 export default function PageHeader({ eyebrow, title, subtitle, children }) {
   const reduce = useReducedMotion();
+  const t = useAppText();
 
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
@@ -15,7 +17,7 @@ export default function PageHeader({ eyebrow, title, subtitle, children }) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, ease: EASE }}
           >
-            {eyebrow}
+            {t(eyebrow)}
           </motion.p>
         )}
         <div className="mt-2 overflow-hidden">
@@ -25,7 +27,7 @@ export default function PageHeader({ eyebrow, title, subtitle, children }) {
             animate={{ y: 0 }}
             transition={{ duration: 0.6, ease: EASE }}
           >
-            {title}
+            {t(title)}
           </motion.h1>
         </div>
         {subtitle && (
@@ -35,7 +37,7 @@ export default function PageHeader({ eyebrow, title, subtitle, children }) {
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.15, ease: EASE }}
           >
-            {subtitle}
+            {t(subtitle)}
           </motion.p>
         )}
       </div>

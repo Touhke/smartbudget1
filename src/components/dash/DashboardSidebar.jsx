@@ -1,10 +1,11 @@
 import React from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowLeftRight, BarChart3, LayoutDashboard, Lightbulb, LogOut, MessageCircle, Tag, Target, Wallet } from 'lucide-react';
+import { ArrowLeftRight, BarChart3, LayoutDashboard, Lightbulb, LogOut, MessageCircle, Tag, Target, UserRound, Wallet } from 'lucide-react';
 import { base44 } from '@/api/base44Client';
+import { useAppText } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import { EASE, riseItem, staggerParent } from './motion';
+import { EASE } from './motion';
 
 export const NAV_ITEMS = [
   { to: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard },
@@ -15,12 +16,13 @@ export const NAV_ITEMS = [
   { to: '/categories', label: 'Catégories', icon: Tag },
   { to: '/rapports', label: 'Rapports & analyses', icon: BarChart3 },
   { to: '/conseils', label: 'Conseils & astuces', icon: Lightbulb },
+  { to: '/profile', label: 'Profil et paramètres', icon: UserRound },
 ];
 
 function NavItem({ item, onNavigate, variant }) {
   const Icon = item.icon;
   return (
-    <motion.div variants={riseItem(10, 0.4)}>
+    <div>
       <NavLink
         to={item.to}
         onClick={onNavigate}
@@ -60,12 +62,13 @@ function NavItem({ item, onNavigate, variant }) {
           </>
         )}
       </NavLink>
-    </motion.div>
+    </div>
   );
 }
 
 export default function DashboardSidebar({ variant = 'desktop', onNavigate }) {
   const reduce = useReducedMotion();
+  const t = useAppText();
 
   return (
     <motion.div
@@ -92,17 +95,14 @@ export default function DashboardSidebar({ variant = 'desktop', onNavigate }) {
         </Link>
       </motion.div>
 
-      <motion.nav
+      <nav
         className="mt-9 flex flex-1 flex-col gap-1"
-        variants={staggerParent(0.055, reduce ? 0 : 0.28)}
-        initial={reduce ? false : 'hidden'}
-        animate="show"
-        aria-label="Navigation du tableau de bord"
+        aria-label={t('Navigation du tableau de bord')}
       >
         {NAV_ITEMS.map((item) => (
-          <NavItem key={item.to} item={item} onNavigate={onNavigate} variant={variant} />
+          <NavItem key={item.to} item={{ ...item, label: t(item.label) }} onNavigate={onNavigate} variant={variant} />
         ))}
-      </motion.nav>
+      </nav>
 
       <motion.div
         initial={reduce ? false : { opacity: 0, y: 12 }}
@@ -111,7 +111,7 @@ export default function DashboardSidebar({ variant = 'desktop', onNavigate }) {
       >
         <div className="rounded-2xl border border-graphite-line bg-graphite-soft p-4">
           <p className="font-display text-[13px] italic leading-snug text-ondark-muted">
-            De petits pas, de grands projets.
+            {t('De petits pas, de grands projets.')}
           </p>
           <div className="mt-3 flex items-center gap-1">
             <span className="h-1 w-6 rounded-full bg-brand" />
@@ -126,7 +126,7 @@ export default function DashboardSidebar({ variant = 'desktop', onNavigate }) {
           className="mt-4 flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 font-body text-[12px] text-ondark-faint outline-none transition-colors duration-300 hover:bg-white/5 hover:text-ondark focus-visible:ring-2 focus-visible:ring-brand"
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
-          Déconnexion
+          {t('Déconnexion')}
         </button>
       </motion.div>
     </motion.div>

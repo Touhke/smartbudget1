@@ -15,7 +15,7 @@
     "icon": {
       "type": "string",
       "default": "objectif",
-      "description": "Cl\u00e9 d'ic\u00f4ne : voyage, ordinateur, voiture, maison, objectif"
+      "description": "Clé d'icône : voyage, ordinateur, voiture, maison, objectif"
     }
   },
   "required": [
@@ -24,41 +24,18 @@
   ],
   "rls": {
     "read": {
-      "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "created_by_id": "{{user.id}}"
     },
-    "create": {},
+    "create": {
+      "user_condition": {
+        "id": "{{user.id}}"
+      }
+    },
     "update": {
-      "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "created_by_id": "{{user.id}}"
     },
     "delete": {
-      "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "created_by_id": "{{user.id}}"
     }
   }
 }

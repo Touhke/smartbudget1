@@ -7,30 +7,38 @@ const pad = (n) => String(n).padStart(2, '0');
 export const isoLocal = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const parseISO = (s) => new Date(`${s}T12:00:00`);
 
+export function appLanguage() {
+  if (typeof window === 'undefined') return 'fr';
+  return window.localStorage.getItem('sb_lang') === 'en' ? 'en' : 'fr';
+}
+
+export const appLocale = (lang = appLanguage()) => (lang === 'en' ? 'en-US' : 'fr-FR');
+
 export function toAmount(v) {
   if (v === '' || v === null || v === undefined) return NaN;
   const n = Number(String(v).replace(/\s/g, '').replace(',', '.'));
   return Number.isFinite(n) ? n : NaN;
 }
 
-export function fmtNumber(v, lang = 'fr') {
-  const locale = lang === 'en' ? 'en-US' : 'fr-FR';
-  return new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }).format(Math.round(Number(v) || 0));
+export function fmtNumber(v, lang = appLanguage()) {
+  return new Intl.NumberFormat(appLocale(lang), { maximumFractionDigits: 0 }).format(Math.round(Number(v) || 0));
 }
-export function fmtDZD(v, lang = 'fr') {
+export function fmtDZD(v, lang = appLanguage()) {
   return lang === 'en' ? `DA ${fmtNumber(v, 'en')}` : `${fmtNumber(v, 'fr')} DA`;
 }
-export function fmtDZDPrecise(v) {
-  return `${new Intl.NumberFormat('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(v) || 0)} DA`;
+export function fmtDZDPrecise(v, lang = appLanguage()) {
+  return lang === 'en'
+    ? `DA ${new Intl.NumberFormat(appLocale(lang), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(v) || 0)}`
+    : `${new Intl.NumberFormat(appLocale(lang), { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Number(v) || 0)} DA`;
 }
 export function fmtDate(iso) {
-  return iso ? parseISO(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' }) : '';
+  return iso ? parseISO(iso).toLocaleDateString(appLocale(), { day: '2-digit', month: 'long', year: 'numeric' }) : '';
 }
 export function fmtDateShort(iso) {
-  return iso ? parseISO(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }) : '';
+  return iso ? parseISO(iso).toLocaleDateString(appLocale(), { day: '2-digit', month: 'short' }) : '';
 }
 export function fmtMonthLabel(iso) {
-  return iso ? parseISO(iso).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }) : '';
+  return iso ? parseISO(iso).toLocaleDateString(appLocale(), { month: 'long', year: 'numeric' }) : '';
 }
 
 // RM01 / RM02 — modèle de calcul du solde disponible et de l'épargne affectée.
@@ -133,7 +141,7 @@ export function availableMonths(movements, today) {
       const r = rangeForMonthKey(key);
       return {
         key,
-        label: parseISO(r.start).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' }),
+        label: parseISO(r.start).toLocaleDateString(appLocale(), { month: 'long', year: 'numeric' }),
         current: key === monthKey(today),
         range: r,
       };
@@ -169,6 +177,25 @@ export function comparableRange(range, today) {
   return { start, end: isoLocal(new Date(t.getFullYear(), t.getMonth() - n, Math.min(t.getDate(), lastDay))) };
 }
 
+// Compare les mouvements réellement réalisés sur deux plages de même durée.
+export function periodTrends(movements, currentRange, previousRange) {
+  const rows = movements || [];
+  const inRange = (range) => derive(rows.filter((m) => m.date >= range.start && m.date <= range.end), 0);
+  const current = inRange(currentRange);
+  const previous = inRange(previousRange);
+  const pct = (value, baseline) => {
+    const base = Math.abs(baseline);
+    if (!Number.isFinite(base) || base === 0) return value === 0 ? 0 : null;
+    return Math.round(((value - baseline) / base) * 100);
+  };
+  return {
+    available: { pct: pct(current.available, previous.available), positive: current.available >= previous.available },
+    income: { pct: pct(current.income, previous.income), positive: current.income >= previous.income },
+    expense: { pct: pct(current.expense, previous.expense), positive: current.expense <= previous.expense },
+    savings: { pct: pct(current.savings, previous.savings), positive: current.savings >= previous.savings },
+  };
+}
+
 // Même empreinte que sur le serveur : signale qu'un bilan enregistré n'est plus à jour.
 export function dataVersion({ movements, budgets, goals, categories }) {
   const all = [...movements, ...budgets, ...goals, ...categories];
@@ -186,7 +213,7 @@ export function dailySeries(movements, range) {
     const iso = isoLocal(d);
     const f = flowsInRange(movements, { start: iso, end: iso });
     rows.push({
-      label: d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }),
+      label: d.toLocaleDateString(appLocale(), { day: '2-digit', month: 'short' }),
       income: f.income,
       expense: f.expense,
     });
@@ -240,7 +267,7 @@ export function monthlySeries(movements, initial, count, anchor) {
     const f = flowsInRange(movements, rangeFor('month', key));
     rows.push({
       key,
-      label: d.toLocaleDateString('fr-FR', { month: 'short' }),
+      label: d.toLocaleDateString(appLocale(), { month: 'short' }),
       income: f.income,
       expense: f.expense,
       net: f.net,
@@ -272,8 +299,16 @@ export const MOVE_LABEL = {
   savings_out: "Retrait d'épargne",
 };
 
-export function flowLabel(m) {
-  if (m.type === 'expense' && m.source === 'savings') return 'Dépense financée par l’épargne';
+export function flowLabel(m, lang = appLanguage()) {
+  if (m.type === 'expense' && m.source === 'savings') return lang === 'en' ? 'Savings-funded expense' : 'Dépense financée par l’épargne';
+  if (lang === 'en') {
+    return {
+      income: 'Income',
+      expense: 'Expense',
+      savings_in: 'Transfer to savings',
+      savings_out: 'Withdrawal from savings',
+    }[m.type] || 'Transaction';
+  }
   return MOVE_LABEL[m.type] || 'Opération';
 }
 

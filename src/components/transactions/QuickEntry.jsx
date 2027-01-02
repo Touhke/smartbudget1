@@ -4,10 +4,12 @@ import { base44 } from '@/api/base44Client';
 import { useToast } from '@/components/ui/use-toast';
 import { fmtDate, fmtDZD, validateMovement } from '@/lib/finance';
 import { parseQuickEntry } from '@/lib/quickEntry';
+import { useAppText } from '@/lib/i18n';
 
 /* Une phrase suffit : montant, date et catégorie sont reconnus pendant la saisie. */
 export default function QuickEntry({ movements, categories, today, onSaved }) {
   const { toast } = useToast();
+  const t = useAppText();
   const [text, setText] = useState('');
   const [picked, setPicked] = useState(null);
   const [error, setError] = useState('');
@@ -30,28 +32,28 @@ export default function QuickEntry({ movements, categories, today, onSaved }) {
     };
     const check = validateMovement(movements, 0, draft);
     if (!check.ok) {
-      setError(check.reason);
+      setError(t(check.reason));
       return;
     }
     setError('');
     setSaving(true);
     try {
-      await base44.entities.Movement.create(draft);
+      await base44.functions.invoke('createMovement', draft);
       await onSaved();
-      toast({ title: 'Opération enregistrée', description: `${draft.label}, ${fmtDZD(draft.amount)}, le ${fmtDate(draft.date)}` });
+      toast({ title: t('Opération enregistrée'), description: t('{label}, {amount}, le {date}', { label: draft.label, amount: fmtDZD(draft.amount), date: fmtDate(draft.date) }) });
       setText('');
       setPicked(null);
     } catch {
-      setError("L'enregistrement a échoué. Réessayez dans un instant.");
+      setError(t("L'enregistrement a échoué. Réessayez dans un instant."));
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <form onSubmit={submit} className="sb-hover-card rounded-2xl border border-graphite bg-graphite p-5">
+    <form onSubmit={submit} className="sb-hover-card rounded-xl border border-graphite bg-graphite p-4 sm:p-5">
       <label htmlFor="quick-entry" className="font-heading text-[14px] font-semibold text-ondark">
-        Écrivez votre dépense comme vous la diriez
+        {t('Écrivez votre dépense comme vous la diriez')}
       </label>
       <div className="mt-3 flex items-center gap-2 border-b-2 border-graphite-line pb-2 transition-colors focus-within:border-brand">
         <input
@@ -63,14 +65,14 @@ export default function QuickEntry({ movements, categories, today, onSaved }) {
             setPicked(null);
             setError('');
           }}
-          placeholder="restaurant 1800 hier"
+          placeholder={t('restaurant 1800 hier')}
           className="min-w-0 flex-1 bg-transparent font-heading text-[1.15rem] text-ondark outline-none placeholder:text-ondark-faint sm:text-[1.4rem]"
         />
         <button
           type="submit"
           disabled={saving || !text.trim()}
-          aria-label="Enregistrer l'opération"
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand text-graphite outline-none transition-colors hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-ondark disabled:opacity-40"
+          aria-label={t("Enregistrer l'opération")}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand text-graphite outline-none transition-colors hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-ondark disabled:opacity-40"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <CornerDownLeft className="h-4 w-4" />}
         </button>
@@ -78,22 +80,22 @@ export default function QuickEntry({ movements, categories, today, onSaved }) {
 
       {text.trim() ? (
         <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 font-body text-[12px] text-ondark-muted">
-          <span className={entry.amount > 0 ? 'text-ondark' : ''}>{entry.amount > 0 ? fmtDZD(entry.amount) : 'Montant ?'}</span>
+          <span className={entry.amount > 0 ? 'text-ondark' : ''}>{entry.amount > 0 ? fmtDZD(entry.amount) : t('Montant ?')}</span>
           <span>{fmtDate(entry.date)}</span>
           <select
-            aria-label="Catégorie"
+            aria-label={t('Catégorie')}
             value={categoryId}
             onChange={(e) => setPicked(e.target.value)}
             className="rounded-md border border-graphite-line bg-graphite-soft px-2 py-1 text-ondark outline-none focus:border-brand"
           >
-            <option value="">Catégorie ?</option>
+            <option value="">{t('Catégorie ?')}</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
         </div>
       ) : (
-        <p className="mt-3 font-body text-[12px] text-ondark-muted">Aussi : « essence 3000 le 12 », « salaire 75k ».</p>
+        <p className="mt-3 font-body text-[12px] text-ondark-muted">{t('Aussi : « essence 3000 le 12 », « salaire 75k ».')}</p>
       )}
       {error && <p role="alert" className="mt-2 font-body text-[12px] text-negative-soft">{error}</p>}
     </form>

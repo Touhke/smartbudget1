@@ -8,12 +8,24 @@ import LanguageSwitch from './LanguageSwitch';
 import BrandButton from './BrandButton';
 import { EASE_OUT } from './motionPresets';
 
-export default function LandingNav({ start }) {
+export default function LandingNav() {
   const reduce = useReducedMotion();
   const { t } = useI18n();
-  const { user } = useAuth();
+  const { isAuthenticated, authChecked } = useAuth();
+  const showAppPages = authChecked && isAuthenticated;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [pagesOpen, setPagesOpen] = useState(false);
+  const appPages = [
+    { to: '/transactions', label: t.nav.transactions },
+    { to: '/budgets', label: t.nav.budgets },
+    { to: '/objectifs', label: t.nav.goals },
+    { to: '/categories', label: t.nav.categories },
+    { to: '/rapports', label: t.nav.reports },
+    { to: '/conseils', label: t.nav.tips },
+    { to: '/assistant', label: t.nav.assistant },
+    { to: '/profile', label: t.nav.profile },
+  ];
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -24,9 +36,9 @@ export default function LandingNav({ start }) {
 
   return (
     <motion.header
-      initial={{ y: -72, opacity: 0 }}
-      animate={start ? { y: 0, opacity: 1 } : { y: -72, opacity: 0 }}
-      transition={{ duration: 0.7, delay: 0.05, ease: EASE_OUT }}
+      initial={false}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.25, ease: EASE_OUT }}
       className={`fixed inset-x-0 top-0 z-40 transition-all duration-500 ${
         scrolled || open
           ? 'border-b border-paper-line bg-paper/85 backdrop-blur-xl'
@@ -60,22 +72,40 @@ export default function LandingNav({ start }) {
 
         <div className="flex items-center gap-2">
           <LanguageSwitch className="hidden sm:flex" />
-          {user ? (
-            <Link
-              to="/dashboard"
-              className="hidden rounded-full px-3 py-2 font-heading text-[12px] uppercase tracking-[0.14em] text-ink-muted transition-colors duration-300 hover:text-ink sm:inline-flex"
-            >
-              Tableau de bord
-            </Link>
+          {showAppPages ? (
+            <div className="relative hidden md:block">
+              <button
+                type="button"
+                aria-expanded={pagesOpen}
+                onClick={() => setPagesOpen((value) => !value)}
+                className="rounded-full border border-paper-line px-4 py-2 font-heading text-[11px] uppercase tracking-[0.14em] text-ink transition-colors hover:border-brand/50"
+              >
+                {t.nav.pages}
+              </button>
+              {pagesOpen && (
+                <div className="absolute right-0 top-full z-50 mt-2 min-w-52 rounded-xl border border-paper-line bg-paper p-1.5 shadow-xl">
+                  {appPages.map((page) => (
+                    <Link
+                      key={page.to}
+                      to={page.to}
+                      onClick={() => setPagesOpen(false)}
+                      className="block rounded-lg px-3 py-2.5 font-body text-sm text-ink-muted transition-colors hover:bg-paper-soft hover:text-ink"
+                    >
+                      {page.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
           ) : (
             <>
-              <Link
-                to="/login?returnTo=/dashboard"
-                className="hidden rounded-full px-3 py-2 font-heading text-[12px] uppercase tracking-[0.14em] text-ink-muted transition-colors duration-300 hover:text-ink sm:inline-flex"
+              <a
+                href="/login?returnTo=/dashboard"
+                className="inline-flex rounded-full px-3 py-2 font-heading text-[12px] uppercase tracking-[0.14em] text-ink-muted transition-colors duration-300 hover:text-ink"
               >
                 {t.nav.signIn}
-              </Link>
-              <BrandButton to="/register?returnTo=/dashboard" size="sm" className="hidden md:inline-flex">
+              </a>
+              <BrandButton href="/register?returnTo=/dashboard" size="sm" className="hidden md:inline-flex">
                 {t.nav.signUp}
               </BrandButton>
             </>
@@ -123,16 +153,25 @@ export default function LandingNav({ start }) {
                 <span className="font-body text-[10px] uppercase tracking-[0.2em] text-ink-faint">SmartBudget</span>
               </div>
 
-              {user ? (
-                <BrandButton to="/dashboard" size="md" block className="mt-3">
-                  {t.nav.app}
-                </BrandButton>
+              {showAppPages ? (
+                <div className="mt-3 grid grid-cols-2 gap-x-3">
+                  {appPages.map((page) => (
+                    <Link
+                      key={page.to}
+                      to={page.to}
+                      onClick={() => setOpen(false)}
+                      className="border-b border-paper-line py-3 font-heading text-xs uppercase tracking-[0.1em] text-ink-muted hover:text-ink"
+                    >
+                      {page.label}
+                    </Link>
+                  ))}
+                </div>
               ) : (
                 <div className="mt-3 grid grid-cols-2 gap-3">
-                  <BrandButton to="/login?returnTo=/dashboard" variant="ghost" size="md">
+                  <BrandButton href="/login?returnTo=/dashboard" variant="ghost" size="md">
                     {t.nav.signIn}
                   </BrandButton>
-                  <BrandButton to="/register?returnTo=/dashboard" size="md">
+                  <BrandButton href="/register?returnTo=/dashboard" size="md">
                     {t.nav.signUp}
                   </BrandButton>
                 </div>

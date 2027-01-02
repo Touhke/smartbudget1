@@ -71,6 +71,12 @@ module.exports = {
   				DEFAULT: 'hsl(var(--positive))',
   				soft: 'hsl(var(--positive-soft))'
   			},
+			warning: {
+				DEFAULT: 'hsl(var(--warning))',
+				soft: 'hsl(var(--warning-soft))',
+				foreground: 'hsl(var(--warning-foreground))'
+			},
+			caution: 'hsl(var(--caution))',
   			negative: {
   				DEFAULT: 'hsl(var(--negative))',
   				soft: 'hsl(var(--negative-soft))'

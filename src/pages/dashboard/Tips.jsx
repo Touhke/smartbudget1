@@ -8,9 +8,11 @@ import InsightList from '@/components/tips/InsightList';
 import WhatIf from '@/components/tips/WhatIf';
 import NoSpendChallenge from '@/components/tips/NoSpendChallenge';
 import { averageExpenses, buildInsights, goalPlan } from '@/lib/planning';
+import { useAppText } from '@/lib/i18n';
 
 export default function Tips() {
   const { finance } = useOutletContext();
+  const t = useAppText();
   const { month, monthRange, movements, categories, goals, today, loading } = finance;
 
   const insights = useMemo(() => buildInsights(finance), [finance]);
@@ -26,7 +28,7 @@ export default function Tips() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Conseils & astuces" subtitle="Des conseils calculés sur vos propres opérations." />
+      <PageHeader title={t('Conseils & astuces')} subtitle={t('Des conseils calculés sur vos propres opérations.')} />
       {loading ? (
         <div className="h-64 animate-pulse rounded-2xl bg-paper-line/40" />
       ) : (

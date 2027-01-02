@@ -15,5 +15,18 @@ export default defineConfig({
       visualEditAgent: true
     }),
     react(),
-  ]
+  ],
+  build: {
+    rolldownOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('/node_modules/@base44/sdk/')
+            || id.includes('/node_modules/axios/')) return 'base44';
+          if (id.includes('/node_modules/framer-motion/')
+            || id.includes('/node_modules/motion-dom/')
+            || id.includes('/node_modules/motion-utils/')) return 'motion';
+        },
+      },
+    },
+  },
 });

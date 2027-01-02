@@ -8,12 +8,13 @@ import { brandButton } from '@/components/dash/formStyles';
 import GoalCard from '@/components/goals/GoalCard';
 import GoalDialog from '@/components/goals/GoalDialog';
 import SavingsMoveDialog from '@/components/goals/SavingsMoveDialog';
-import FutureSimulator from '@/components/goals/FutureSimulator';
 import { fmtDZD } from '@/lib/finance';
 import { goalPlan } from '@/lib/planning';
+import { useAppText } from '@/lib/i18n';
 
 export default function Goals() {
   const { finance } = useOutletContext();
+  const t = useAppText();
   const { goals, movements, reload, loading, today, totals } = finance;
   const [editing, setEditing] = useState(null); // null, 'new' ou un objectif
   const [moving, setMoving] = useState(null); // { goal, plan, mode }
@@ -23,10 +24,10 @@ export default function Goals() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Épargne & objectifs" subtitle="Chaque versement vous fait monter une marche vers vos projets.">
+      <PageHeader title={t('Épargne & objectifs')} subtitle={t('Chaque versement vous fait monter une marche vers vos projets.')}>
         <button type="button" className={brandButton} onClick={() => setEditing('new')}>
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-          Nouvel objectif
+          {t('Nouvel objectif')}
         </button>
       </PageHeader>
 
@@ -38,8 +39,8 @@ export default function Goals() {
         </div>
       ) : goals.length === 0 ? (
         <div className="rounded-2xl border border-paper-line bg-paper-soft px-6 py-12 text-center">
-          <h2 className="font-heading text-[18px] font-semibold text-ink">Quel est votre prochain projet ?</h2>
-          <p className="mt-2 font-body text-[13px] text-ink-muted">Créez un objectif pour commencer à lui réserver de l'argent.</p>
+          <h2 className="font-heading text-[18px] font-semibold text-ink">{t('Quel est votre prochain projet ?')}</h2>
+          <p className="mt-2 font-body text-[13px] text-ink-muted">{t('Créez un objectif pour commencer à lui réserver de l’argent.')}</p>
         </div>
       ) : (
         <>
@@ -47,7 +48,7 @@ export default function Goals() {
             <strong className="mr-1.5 font-heading text-[1.6rem] font-semibold tabular-nums text-ink">
               <CountUp value={saved} format={(v) => fmtDZD(v)} />
             </strong>
-            réservés, et {fmtDZD(totals.available)} encore disponibles sur votre solde.
+            {t('réservés, et {amount} encore disponibles sur votre solde.', { amount: fmtDZD(totals.available) })}
           </p>
           <div className="grid gap-4 md:grid-cols-2">
             {items.map(({ goal, plan }, index) => (
@@ -62,9 +63,6 @@ export default function Goals() {
               </Reveal>
             ))}
           </div>
-          <Reveal>
-            <FutureSimulator items={items} today={today} />
-          </Reveal>
         </>
       )}
 

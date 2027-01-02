@@ -34,17 +34,17 @@ export const GOAL_ICONS = {
 };
 
 export const budgetProgressColor = ({ ratio, alert, exceeded }) => {
-  if (exceeded || ratio > 1) return '#C7473A';
-  if (alert) return '#E96820';
-  if (ratio >= 0.5) return '#D0A323';
-  return '#2F7D5B';
+  if (exceeded || ratio > 1) return 'hsl(var(--negative))';
+  if (ratio >= 0.8 || alert) return 'hsl(var(--warning))';
+  return 'hsl(var(--positive))';
 };
 
 export const goalProgressColor = (pct) => {
-  if (pct >= 75) return '#2F7D5B';
-  if (pct >= 50) return '#D0A323';
-  if (pct >= 25) return '#E96820';
-  return '#C7473A';
+  const progress = Math.max(0, Math.min(100, Number(pct) || 0));
+  if (progress < 25) return 'hsl(var(--negative))';
+  if (progress < 50) return 'hsl(var(--warning))';
+  if (progress < 75) return 'hsl(var(--caution))';
+  return 'hsl(var(--positive))';
 };
 
 export const categoryIcon = (key) => CATEGORY_ICONS[key] || Tag;

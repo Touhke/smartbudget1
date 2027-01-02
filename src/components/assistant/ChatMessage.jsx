@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, TriangleAlert } from 'lucide-react';
 import { EASE } from '@/components/dash/motion';
+import { useAppText } from '@/lib/i18n';
 
 const NOTES = {
   unavailable: "L'IA est indisponible : ces chiffres sont calculés par SmartBudget, sans analyse.",
@@ -11,6 +12,7 @@ const NOTES = {
 
 export default function ChatMessage({ message, last, onPick }) {
   const reduce = useReducedMotion();
+  const t = useAppText();
   const mine = message.role === 'user';
   const meta = message.meta || {};
 
@@ -31,13 +33,13 @@ export default function ChatMessage({ message, last, onPick }) {
         {NOTES[meta.origin] && (
           <p className={`mt-2.5 flex gap-1.5 text-[12px] ${meta.origin === 'unavailable' ? 'text-negative' : 'text-ink-muted'}`}>
             {meta.origin === 'unavailable' && <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
-            {NOTES[meta.origin]}
+            {t(NOTES[meta.origin])}
           </p>
         )}
 
         {meta.assumptions?.length > 0 && (
           <div className="mt-3 border-t border-paper-line pt-2.5 text-[12px] text-ink-muted">
-            <p className="font-heading text-ink">Hypothèses</p>
+            <p className="font-heading text-ink">{t('Hypothèses')}</p>
             <ul className="mt-1 space-y-1">
               {meta.assumptions.map((a) => (
                 <li key={a}>{a}</li>
@@ -59,8 +61,8 @@ export default function ChatMessage({ message, last, onPick }) {
 
         {meta.sources?.length > 0 && (
           <p className="mt-2 text-[11px] text-ink-faint">
-            Sources : {meta.sources.join(', ')}
-            {meta.period ? `. Période : ${meta.period}` : ''}
+            {t('Sources :')} {meta.sources.map((source) => t(source)).join(', ')}
+            {meta.period ? `. ${t('Période :')} ${meta.period}` : ''}
           </p>
         )}
 

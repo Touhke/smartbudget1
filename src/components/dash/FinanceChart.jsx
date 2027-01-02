@@ -1,17 +1,18 @@
 import React, { useMemo, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { motion, useReducedMotion } from 'framer-motion';
-import { dailySeries, fmtDZD, fmtMonthLabel, flowsInRange, isoLocal, monthlySeries, parseISO } from '@/lib/finance';
+import { appLocale, dailySeries, fmtDZD, fmtMonthLabel, flowsInRange, isoLocal, monthlySeries, parseISO } from '@/lib/finance';
+import { useAppText } from '@/lib/i18n';
 
 const PERIODS = [
-  { key: '7J', days: 7 },
-  { key: '30J', days: 30 },
+  { key: '7J', label: '7D', days: 7 },
+  { key: '30J', label: '30D', days: 30 },
   { key: '3M', months: 3 },
   { key: '6M', months: 6 },
-  { key: '1A', months: 12 },
+  { key: '1A', label: '1Y', months: 12 },
 ];
 
-function ChartTooltip({ active, payload, label }) {
+function ChartTooltip({ active, payload, label, t }) {
   if (!active || !payload || !payload.length) return null;
   return (
     <div className="rounded-xl border border-paper-line bg-paper-soft px-3 py-2 shadow-md">
@@ -19,7 +20,7 @@ function ChartTooltip({ active, payload, label }) {
       {payload.map((entry) => (
         <p key={entry.dataKey} className="mt-1 flex items-center gap-2 font-body text-[12px] text-ink">
           <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: entry.stroke }} aria-hidden="true" />
-          <span className="text-ink-muted">{entry.dataKey === 'income' ? 'Revenus' : 'Dépenses'}</span>
+          <span className="text-ink-muted">{t(entry.dataKey === 'income' ? 'Revenus' : 'Dépenses')}</span>
           <span className="ml-auto font-heading">{fmtDZD(entry.value)}</span>
         </p>
       ))}
@@ -29,6 +30,7 @@ function ChartTooltip({ active, payload, label }) {
 
 export default function FinanceChart({ movements, today, intro, monthRange, compact = false }) {
   const reduce = useReducedMotion();
+  const t = useAppText();
   const [period, setPeriod] = useState('30J');
   const active = PERIODS.find((p) => p.key === period) || PERIODS[1];
 
@@ -48,7 +50,7 @@ export default function FinanceChart({ movements, today, intro, monthRange, comp
         const iso = isoLocal(d);
         const flows = flowsInRange(movements, { start: iso, end: iso });
         rows.push({
-          label: d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' }),
+          label: d.toLocaleDateString(appLocale(), { day: '2-digit', month: 'short' }),
           income: flows.income,
           expense: flows.expense,
         });
@@ -63,12 +65,12 @@ export default function FinanceChart({ movements, today, intro, monthRange, comp
   }, [active, movements, today, scoped, monthRange]);
 
   return (
-    <div className="sb-hover-card rounded-2xl border border-paper-line bg-paper-soft p-5">
+    <div className="sb-hover-card rounded-xl border border-paper-line bg-paper-soft p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="font-heading text-[15px] font-semibold tracking-tight text-ink">Évolution de vos finances</h2>
+          <h2 className="font-heading text-[15px] font-semibold tracking-tight text-ink">{t('Évolution de vos finances')}</h2>
           <p className="mt-1 font-body text-[11px] text-ink-faint">
-            {scoped ? `Revenus et dépenses · ${fmtMonthLabel(monthRange.start)}` : 'Revenus et dépenses enregistrés'}
+            {scoped ? t('Revenus et dépenses · {month}', { month: fmtMonthLabel(monthRange.start) }) : t('Revenus et dépenses enregistrés')}
           </p>
         </div>
 
@@ -78,7 +80,7 @@ export default function FinanceChart({ movements, today, intro, monthRange, comp
               key={p.key}
               type="button"
               onClick={() => setPeriod(p.key)}
-              className={`relative rounded-md px-2.5 py-1 font-heading text-[10px] uppercase tracking-[0.12em] outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-brand ${
+              className={`relative min-h-10 rounded-md px-2.5 py-1 font-heading text-[10px] uppercase tracking-[0.12em] outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-brand ${
                 period === p.key ? 'text-graphite' : 'text-ink-faint hover:text-ink'
               }`}
               aria-pressed={period === p.key}
@@ -90,14 +92,14 @@ export default function FinanceChart({ movements, today, intro, monthRange, comp
                   transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                 />
               )}
-              <span className="relative z-10">{p.key}</span>
+              <span className="relative z-10">{p.label || p.key}</span>
             </button>
           ))}
         </div>
       </div>
 
       <motion.div
-        className={`mt-3 w-full ${compact ? 'h-[220px]' : 'h-[260px]'}`}
+        className={`mt-3 w-full ${compact ? 'h-[200px]' : 'h-[240px]'}`}
         initial={reduce ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.5, delay: reduce ? 0 : intro ? 1 : 0.1 }}
@@ -119,7 +121,7 @@ export default function FinanceChart({ movements, today, intro, monthRange, comp
               tickLine={false}
               tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 1000)}k` : v)}
             />
-            <Tooltip content={<ChartTooltip />} cursor={{ stroke: '#171717', strokeDasharray: '4 4' }} />
+            <Tooltip content={<ChartTooltip t={t} />} cursor={{ stroke: '#171717', strokeDasharray: '4 4' }} />
             <Area
               type="monotone"
               dataKey="income"
@@ -157,8 +159,8 @@ export default function FinanceChart({ movements, today, intro, monthRange, comp
         transition={{ duration: 0.4, delay: reduce ? 0 : intro ? 1.35 : 0.35 }}
       >
         {[
-          { label: 'Revenus', color: '#2F7D5B' },
-          { label: 'Dépenses', color: '#FF781F' },
+          { label: t('Revenus'), color: '#2F7D5B' },
+          { label: t('Dépenses'), color: '#FF781F' },
         ].map((l) => (
           <span key={l.label} className="flex items-center gap-2 font-body text-[11px] text-ink-muted">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: l.color }} aria-hidden="true" />

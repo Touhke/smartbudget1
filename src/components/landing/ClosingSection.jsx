@@ -2,12 +2,14 @@ import React from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
+import { useAuth } from '@/lib/AuthContext';
 import BrandButton from './BrandButton';
 import { EASE_OUT, revealRule, viewportOnce } from './motionPresets';
 
 export default function ClosingSection() {
   const reduce = useReducedMotion();
   const { t } = useI18n();
+  const { isAuthenticated } = useAuth();
 
   return (
     <>
@@ -56,7 +58,7 @@ export default function ClosingSection() {
             <p className="mx-auto mt-5 max-w-lg font-body text-[0.95rem] leading-relaxed text-ondark-muted">{t.closing.body}</p>
 
             <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-              <BrandButton to="/dashboard" size="lg" icon={ArrowRight}>
+              <BrandButton href={isAuthenticated ? '/dashboard' : '/login?returnTo=/dashboard'} size="lg" icon={ArrowRight}>
                 {t.closing.cta}
               </BrandButton>
               <BrandButton href="#fonctionnalites" variant="ghostDark" size="lg">

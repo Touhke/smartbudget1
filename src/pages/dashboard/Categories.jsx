@@ -7,9 +7,11 @@ import CategoryDialog from '@/components/dash/CategoryDialog';
 import PageHeader from '@/components/dash/PageHeader';
 import Reveal from '@/components/dash/Reveal';
 import { expenseByCategory, fmtDZD } from '@/lib/finance';
+import { useAppText } from '@/lib/i18n';
 
 export default function Categories() {
   const { finance } = useOutletContext();
+  const t = useAppText();
   const { categories, movements, budgets, monthRange, loading, reload } = finance;
   const [editing, setEditing] = useState(null);
   const reduce = useReducedMotion();
@@ -38,14 +40,14 @@ export default function Categories() {
   return (
     <div className="space-y-5">
       <PageHeader
-        eyebrow="Organisation"
-        title="Catégories"
-        subtitle="Chaque opération est rattachée à une catégorie pour garder des comptes lisibles."
+        eyebrow={t('Organisation')}
+        title={t('Catégories')}
+        subtitle={t('Chaque opération est rattachée à une catégorie pour garder des comptes lisibles.')}
       >
         {!loading && (
           <button type="button" className={brandButton} onClick={() => setEditing('new')}>
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            Nouvelle catégorie
+            {t('Nouvelle catégorie')}
           </button>
         )}
       </PageHeader>
@@ -74,14 +76,14 @@ export default function Categories() {
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-body text-[13px] text-ink">{category.name}</p>
                     <p className="font-body text-[11px] text-ink-faint">
-                      {category.kind === 'income' ? 'Revenu' : 'Dépense'} · {counts.get(category.id) || 0} opération(s)
+                      {t(category.kind === 'income' ? 'Revenu' : 'Dépense')} · {counts.get(category.id) || 0} {t('opération(s)')}
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
                     <span className="font-heading text-[13px] text-ink">{fmtDZD(total)}</span>
                     {category.kind === 'expense' && totalSpent > 0 && total > 0 && (
                       <p className="mt-0.5 font-heading text-[10px] text-brand-deep">
-                        {Math.round((total / totalSpent) * 100)} % du total
+                        {Math.round((total / totalSpent) * 100)} % {t('du total')}
                       </p>
                     )}
                   </div>

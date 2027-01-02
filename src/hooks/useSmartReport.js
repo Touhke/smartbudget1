@@ -1,19 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { appText } from '@/lib/i18n';
 
 /**
  * @typedef {{ title: string, text: string, target?: string }} SmartReportSuggestion
- * @typedef {{ income: number, expense: number, net: number, savings_in: number, savings_out?: number, budgets?: Array<Record<string, unknown>>, goals?: Array<Record<string, unknown>>, changes?: Array<Record<string, unknown>> }} SmartReportFigures
+ * @typedef {{ id?: string, name: string, total: number, previous: number, delta: number, pct: number | null }} SmartReportChange
+ * @typedef {{ start: string, end: string, label: string }} SmartReportPeriod
+ * @typedef {{ income: number, expense: number, net: number, savings_in: number, savings_out?: number, count?: number, period: SmartReportPeriod, previous?: { label: string } | null, budgets?: Array<Record<string, unknown>>, goals?: Array<Record<string, unknown>>, changes?: SmartReportChange[] }} SmartReportFigures
  * @typedef {{ summary: string, changes?: string, suggestions: SmartReportSuggestion[] }} SmartReportNarrative
- * @typedef {{ id: string, start: string, end: string, generated_at: string, data_version?: string, ai_used?: boolean, figures: SmartReportFigures, narrative: SmartReportNarrative }} SmartReport
+ * @typedef {{ id: string, start: string, end: string, language?: string, generated_at: string, data_version?: string, ai_used?: boolean, figures: SmartReportFigures, narrative: SmartReportNarrative }} SmartReport
  * @typedef {{ key: string, report: SmartReport | null }} SmartReportState
  * @param {{ start: string, end: string }} range
- * @param {{ userId: string, today: string, version: string }} finance
+ * @param {{ userId: string, today: string, version: string, language?: string }} finance
  * @returns {{ report: SmartReport | null, loading: boolean, stale: boolean, generating: boolean, error: string, empty: boolean, generate: () => Promise<void>, remove: () => Promise<void> }}
  */
 /* Lit le bilan enregistré d'une période. L'IA n'est appelée que par generate(). */
-export default function useSmartReport({ start, end }, { userId, today, version }) {
-  const key = `${start}_${end}`;
+export default function useSmartReport({ start, end }, { userId, today, version, language = 'fr' }) {
+  const key = `${start}_${end}_${language}`;
   const [state, setState] = useState(/** @type {SmartReportState} */ ({ key: '', report: null }));
   const [generating, setGenerating] = useState(false);
   const [error, setError] = useState('');
@@ -26,15 +29,15 @@ export default function useSmartReport({ start, end }, { userId, today, version 
     if (!userId) return;
     setError('');
     setEmpty(false);
-    base44.entities.SmartReport.filter({ created_by_id: userId, start, end }, { sort: '-generated_at', limit: 1 }).then((page) => {
+    base44.entities.SmartReport.filter({ created_by_id: userId, start, end, language }, { sort: '-generated_at', limit: 1 }).then((page) => {
       if (current.current === key) setState({ key, report: page.items?.[0] || null });
     }).catch(() => {
       if (current.current === key) {
         setState({ key, report: null });
-        setError('Le bilan enregistré n’a pas pu être chargé. Vous pouvez réessayer de le générer.');
+        setError(appText('Le bilan enregistré n’a pas pu être chargé. Vous pouvez réessayer de le générer.', language));
       }
     });
-  }, [userId, start, end, key]);
+  }, [userId, start, end, language, key]);
 
   const generate = async () => {
     if (busy.current) return;
@@ -43,12 +46,15 @@ export default function useSmartReport({ start, end }, { userId, today, version 
     setError('');
     setEmpty(false);
     try {
-      const { data } = await base44.functions.invoke('generateReport', { start, end, today });
+      const { data } = await base44.functions.invoke('generateReport', { start, end, today, language });
       if (current.current !== key) return;
       if (data.empty) setEmpty(true);
       else setState({ key, report: data.report });
     } catch (e) {
-      if (current.current === key) setError(e.response?.data?.error || 'Le bilan n’a pas pu être généré. Vérifiez votre connexion et réessayez.');
+      if (current.current === key) {
+        const serverError = e.response?.data?.error;
+        setError(serverError ? appText(serverError, language) : appText('Le bilan n’a pas pu être généré. Vérifiez votre connexion et réessayez.', language));
+      }
     } finally {
       busy.current = false;
       setGenerating(false);

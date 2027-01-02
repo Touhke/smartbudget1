@@ -10,6 +10,11 @@
       "type": "string",
       "format": "date"
     },
+    "language": {
+      "type": "string",
+      "enum": ["fr", "en"],
+      "default": "fr"
+    },
     "generated_at": {
       "type": "string"
     },
@@ -44,7 +49,9 @@
       "created_by_id": "{{user.id}}"
     },
     "create": {
-      "created_by_id": "{{user.id}}"
+      "user_condition": {
+        "id": "{{user.id}}"
+      }
     },
     "update": {
       "created_by_id": "{{user.id}}"

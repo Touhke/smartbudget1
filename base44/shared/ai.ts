@@ -1,9 +1,9 @@
 // Appel au modèle, contrôle des montants cités et limites d'utilisation.
 
-export const makeModel = (base44) => async (prompt, schema) => {
+export const makeModel = (base44) => async (prompt, schema, { timeoutMs = 45000 } = {}) => {
   let timer;
   const timeout = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error('AI timeout')), 45000);
+    timer = setTimeout(() => reject(new Error('AI timeout')), timeoutMs);
   });
   try {
     return await Promise.race([
@@ -38,7 +38,7 @@ const LOCK_MS = 90000;
 const time = (r) => Date.parse(/Z|[+-]\d\d:?\d\d$/.test(r.created_date) ? r.created_date : `${r.created_date}Z`);
 
 // Réserve une utilisation avant l'appel : bloque les doubles clics et les dépassements de quota.
-export async function reserveUsage(base44, { userId, kind, key, limit }) {
+export async function reserveUsage(base44, { userId, kind, key, limit, language = 'fr' }) {
   const usage = base44.asServiceRole.entities.AiUsage;
   const day = new Date().toISOString().slice(0, 10);
   const mine = await usage.create({ user_id: userId, kind, key, day, status: 'pending' });
@@ -50,11 +50,14 @@ export async function reserveUsage(base44, { userId, kind, key, limit }) {
   const busy = ordered.slice(0, Math.max(0, rank)).some((r) => r.status === 'pending' && r.key === key && time(mine) - time(r) < LOCK_MS);
   if (busy) {
     await release();
-    return { error: 'Une demande identique est déjà en cours.', status: 409 };
+    return { error: language === 'en' ? 'An identical request is already running.' : 'Une demande identique est déjà en cours.', status: 409 };
   }
   if (rank < 0 || rank >= limit) {
     await release();
-    return { error: `Limite quotidienne atteinte (${limit} par jour). Elle se réinitialise demain.`, status: 429 };
+    return {
+      error: language === 'en' ? `Daily limit reached (${limit} per day). It resets tomorrow.` : `Limite quotidienne atteinte (${limit} par jour). Elle se réinitialise demain.`,
+      status: 429,
+    };
   }
   return { release, done: () => usage.update(mine.id, { status: 'done' }) };
 }

@@ -12,9 +12,11 @@ import {
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { iconButton } from '@/components/dash/formStyles';
+import { useAppText } from '@/lib/i18n';
 
 export default function ChatHistory({ chats, chatId, onOpen, onRemove, onRemoveAll }) {
-  if (chats.length === 0) return <p className="font-body text-[13px] text-ink-muted">Vos conversations apparaîtront ici.</p>;
+  const t = useAppText();
+  if (chats.length === 0) return <p className="font-body text-[13px] text-ink-muted">{t('Vos conversations apparaîtront ici.')}</p>;
 
   return (
     <>
@@ -29,7 +31,7 @@ export default function ChatHistory({ chats, chatId, onOpen, onRemove, onRemoveA
             >
               {c.title}
             </button>
-            <button type="button" onClick={() => onRemove(c.id)} className={iconButton} aria-label={`Supprimer la conversation ${c.title}`}>
+            <button type="button" onClick={() => onRemove(c.id)} className={iconButton} aria-label={t('Supprimer la conversation {title}', { title: c.title })}>
               <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </li>
@@ -37,16 +39,16 @@ export default function ChatHistory({ chats, chatId, onOpen, onRemove, onRemoveA
       </ul>
       <AlertDialog>
         <AlertDialogTrigger className="mt-3 px-2.5 font-body text-[12px] text-negative outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand">
-          Supprimer tout l'historique
+          {t('Supprimer tout l’historique')}
         </AlertDialogTrigger>
         <AlertDialogContent className="border-paper-line bg-paper-soft">
           <AlertDialogHeader>
-            <AlertDialogTitle className="font-heading text-ink">Supprimer toutes vos conversations ?</AlertDialogTitle>
-            <AlertDialogDescription>Vos transactions, budgets et objectifs ne changent pas.</AlertDialogDescription>
+            <AlertDialogTitle className="font-heading text-ink">{t('Supprimer toutes vos conversations ?')}</AlertDialogTitle>
+              <AlertDialogDescription>{t('Vos transactions, budgets et objectifs ne changent pas.')}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Annuler</AlertDialogCancel>
-            <AlertDialogAction onClick={onRemoveAll} className="bg-negative text-ondark hover:bg-negative/90">Tout supprimer</AlertDialogAction>
+            <AlertDialogCancel>{t('Annuler')}</AlertDialogCancel>
+            <AlertDialogAction onClick={onRemoveAll} className="bg-negative text-ondark hover:bg-negative/90">{t('Tout supprimer')}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

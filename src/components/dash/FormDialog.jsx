@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
 import { Loader2 } from 'lucide-react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useAppText } from '@/lib/i18n';
 import { brandButton } from './formStyles';
 
 /* Fenêtre de formulaire partagée. onSubmit et onDelete renvoient un message en cas de refus. */
 export default function FormDialog({ title, description, onClose, onSubmit, onDelete, submitLabel = 'Enregistrer', children }) {
+  const t = useAppText();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -27,8 +29,8 @@ export default function FormDialog({ title, description, onClose, onSubmit, onDe
     <Dialog open onOpenChange={(open) => !open && !busy && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto border-paper-line bg-paper-soft sm:max-w-md">
         <DialogHeader>
-          <DialogTitle className="font-heading text-[17px] tracking-tight text-ink">{title}</DialogTitle>
-          <DialogDescription className="font-body text-[12px] text-ink-muted">{description}</DialogDescription>
+          <DialogTitle className="font-heading text-[17px] tracking-tight text-ink">{t(title)}</DialogTitle>
+          <DialogDescription className="font-body text-[12px] text-ink-muted">{t(description)}</DialogDescription>
         </DialogHeader>
         <form
           className="mt-2 space-y-4"
@@ -38,7 +40,7 @@ export default function FormDialog({ title, description, onClose, onSubmit, onDe
           }}
         >
           {children}
-          {error && <p role="alert" className="font-body text-[12px] leading-relaxed text-negative">{error}</p>}
+          {error && <p role="alert" className="font-body text-[12px] leading-relaxed text-negative">{t(error)}</p>}
           <div className="flex items-center justify-between gap-2 pt-1">
             {onDelete ? (
               <button
@@ -47,14 +49,14 @@ export default function FormDialog({ title, description, onClose, onSubmit, onDe
                 onClick={() => run(onDelete)}
                 className="rounded-lg px-2 py-2 font-body text-[12px] text-negative outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50"
               >
-                Supprimer
+                {t('Supprimer')}
               </button>
             ) : (
               <span />
             )}
             <button type="submit" disabled={busy} className={brandButton}>
               {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-              {submitLabel}
+              {t(submitLabel)}
             </button>
           </div>
         </form>

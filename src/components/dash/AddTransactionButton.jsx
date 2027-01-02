@@ -6,6 +6,7 @@ import { useToast } from '@/components/ui/use-toast';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { fmtDZD, isoLocal, toAmount, validateMovement } from '@/lib/finance';
 import { EASE } from './motion';
+import { useAppText } from '@/lib/i18n';
 
 const TYPES = [
   { key: 'expense', label: 'Dépense' },
@@ -18,6 +19,7 @@ const fieldClass =
 
 export default function AddTransactionButton({ movements = [], categories = [], goals = [], onSaved, variant = 'solid' }) {
   const reduce = useReducedMotion();
+  const t = useAppText();
   const { toast } = useToast();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -54,7 +56,7 @@ export default function AddTransactionButton({ movements = [], categories = [], 
 
     const check = validateMovement(movements, 0, draft, goals);
     if (!check.ok) {
-      setError(check.reason);
+      setError(t(check.reason));
       return;
     }
 
@@ -65,7 +67,7 @@ export default function AddTransactionButton({ movements = [], categories = [], 
 
     setSaving(true);
     try {
-      await base44.entities.Movement.create({
+      await base44.functions.invoke('createMovement', {
         label: form.label.trim() || goal?.name || category?.name || fallback,
         amount,
         type: form.type,
@@ -74,11 +76,11 @@ export default function AddTransactionButton({ movements = [], categories = [], 
         ...(form.type === 'savings_in' ? { goalId: form.goalId } : { categoryId: form.categoryId }),
       });
       await onSaved?.();
-      toast({ title: 'Transaction enregistrée', description: `${fmtDZD(amount)} · ${form.date}` });
+      toast({ title: t('Transaction enregistrée'), description: t('{amount} · {date}', { amount: fmtDZD(amount), date: form.date }) });
       reset();
       setOpen(false);
     } catch {
-      setError("L'enregistrement a échoué. Réessayez dans un instant.");
+      setError(t("L'enregistrement a échoué. Réessayez dans un instant."));
     } finally {
       setSaving(false);
     }
@@ -99,44 +101,44 @@ export default function AddTransactionButton({ movements = [], categories = [], 
         }
       >
         <Plus className="h-3.5 w-3.5 transition-transform duration-300 group-hover:rotate-90" aria-hidden="true" />
-        Ajouter une transaction
+        {t('Ajouter une transaction')}
       </motion.button>
 
       <Dialog open={open} onOpenChange={(v) => !saving && setOpen(v)}>
         <DialogContent className="border-paper-line bg-paper-soft sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="font-heading text-[17px] tracking-tight text-ink">Nouvelle transaction</DialogTitle>
+            <DialogTitle className="font-heading text-[17px] tracking-tight text-ink">{t('Nouvelle transaction')}</DialogTitle>
             <DialogDescription className="font-body text-[12px] text-ink-muted">
-              Vérifiée par les règles de votre solde avant enregistrement.
+              {t('Vérifiée par les règles de votre solde avant enregistrement.')}
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={submit} className="mt-2 space-y-4">
             <div className="flex gap-1 rounded-lg border border-paper-line bg-paper p-1">
-              {TYPES.map((t) => (
+              {TYPES.map((type) => (
                 <button
-                  key={t.key}
+                  key={type.key}
                   type="button"
-                  onClick={() => set({ type: t.key, categoryId: '', goalId: '' })}
-                  className={`relative flex-1 rounded-md px-2 py-1.5 font-heading text-[10px] uppercase tracking-[0.12em] outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-brand ${
-                    form.type === t.key ? 'text-graphite' : 'text-ink-faint hover:text-ink'
+                  onClick={() => set({ type: type.key, categoryId: '', goalId: '' })}
+                  className={`relative min-h-10 flex-1 rounded-md px-2 py-1.5 font-heading text-[10px] uppercase tracking-[0.12em] outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-brand ${
+                    form.type === type.key ? 'text-graphite' : 'text-ink-faint hover:text-ink'
                   }`}
                 >
-                  {form.type === t.key && (
+                  {form.type === type.key && (
                     <motion.span
                       layoutId="sb-tx-type"
                       className="absolute inset-0 rounded-md bg-brand"
                       transition={{ type: 'spring', stiffness: 400, damping: 32 }}
                     />
                   )}
-                  <span className="relative z-10">{t.label}</span>
+                  <span className="relative z-10">{t(type.label)}</span>
                 </button>
               ))}
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <label className="block">
-                <span className="mb-1.5 block font-body text-[11px] text-ink-muted">Montant (DA)</span>
+                <span className="mb-1.5 block font-body text-[11px] text-ink-muted">{t('Montant (DA)')}</span>
                 <input
                   type="text"
                   inputMode="decimal"
@@ -149,7 +151,7 @@ export default function AddTransactionButton({ movements = [], categories = [], 
                 />
               </label>
               <label className="block">
-                <span className="mb-1.5 block font-body text-[11px] text-ink-muted">Date</span>
+                <span className="mb-1.5 block font-body text-[11px] text-ink-muted">{t('Date')}</span>
                 <input
                   type="date"
                   required
@@ -162,9 +164,9 @@ export default function AddTransactionButton({ movements = [], categories = [], 
 
             {form.type === 'savings_in' ? (
               <label className="block">
-                <span className="mb-1.5 block font-body text-[11px] text-ink-muted">Objectif</span>
+                <span className="mb-1.5 block font-body text-[11px] text-ink-muted">{t('Objectif')}</span>
                 <select value={form.goalId} onChange={(e) => set({ goalId: e.target.value })} className={fieldClass}>
-                  <option value="">Choisir un objectif</option>
+                  <option value="">{t('Choisir un objectif')}</option>
                   {goals.map((g) => (
                     <option key={g.id} value={g.id}>
                       {g.name}
@@ -174,9 +176,9 @@ export default function AddTransactionButton({ movements = [], categories = [], 
               </label>
             ) : (
               <label className="block">
-                <span className="mb-1.5 block font-body text-[11px] text-ink-muted">Catégorie</span>
+                <span className="mb-1.5 block font-body text-[11px] text-ink-muted">{t('Catégorie')}</span>
                 <select value={form.categoryId} onChange={(e) => set({ categoryId: e.target.value })} className={fieldClass}>
-                  <option value="">Choisir une catégorie</option>
+                  <option value="">{t('Choisir une catégorie')}</option>
                   {options.map((c) => (
                     <option key={c.id} value={c.id}>
                       {c.name}
@@ -187,12 +189,12 @@ export default function AddTransactionButton({ movements = [], categories = [], 
             )}
 
             <label className="block">
-              <span className="mb-1.5 block font-body text-[11px] text-ink-muted">Libellé (optionnel)</span>
+              <span className="mb-1.5 block font-body text-[11px] text-ink-muted">{t('Libellé (optionnel)')}</span>
               <input
                 type="text"
                 value={form.label}
                 onChange={(e) => set({ label: e.target.value })}
-                placeholder="Courses, salaire, loyer…"
+                placeholder={t('Courses, salaire, loyer…')}
                 className={fieldClass}
               />
             </label>
@@ -206,7 +208,7 @@ export default function AddTransactionButton({ movements = [], categories = [], 
                 disabled={saving}
                 className="rounded-lg px-3 py-2 font-body text-[12px] text-ink-muted outline-none transition-colors hover:text-ink focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50"
               >
-                Annuler
+                {t('Annuler')}
               </button>
               <motion.button
                 type="submit"
@@ -215,7 +217,7 @@ export default function AddTransactionButton({ movements = [], categories = [], 
                 className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 font-heading text-[12px] font-semibold text-graphite outline-none transition-colors duration-300 hover:bg-brand-soft focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-60"
               >
                 {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-                {saving ? 'Enregistrement…' : 'Enregistrer'}
+                {saving ? t('Enregistrement…') : t('Enregistrer')}
               </motion.button>
             </div>
           </form>

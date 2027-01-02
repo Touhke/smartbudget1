@@ -7,6 +7,19 @@
         "admin",
         "user"
       ]
+    },
+    "preferred_name": {
+      "type": "string",
+      "description": "User-selected display name"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Optional contact phone number"
+    },
+    "preferred_language": {
+      "type": "string",
+      "enum": ["fr", "en"],
+      "description": "Preferred language for the application"
     }
   },
   "required": [

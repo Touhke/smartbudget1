@@ -15,7 +15,7 @@ const entrance = (index) => ({
   transition: { duration: 0.68, delay: index * 0.09, ease: EASE_OUT },
 });
 
-function CardVisual({ kind, active, dark, labels }) {
+function CardVisual({ kind, active, dark, labels, preview }) {
   const track = dark ? 'bg-white/[0.12]' : 'bg-paper-line';
 
   if (kind === 'registre') {
@@ -79,7 +79,7 @@ function CardVisual({ kind, active, dark, labels }) {
           animate={{ x: active ? -4 : 0 }}
           transition={{ duration: 0.35, ease: EASE_OUT }}
         >
-          Comment évoluent mes dépenses ?
+          {preview.assistantQuestion}
         </motion.div>
         <motion.div
           className="flex gap-2 rounded-lg border border-paper-line bg-paper px-3 py-2.5"
@@ -174,7 +174,7 @@ function FeatureCard({ feature, index, open, onToggle }) {
           </div>
         </div>
 
-        <CardVisual kind={feature.id} active={active} dark={dark} labels={feature.labels} />
+        <CardVisual kind={feature.id} active={active} dark={dark} labels={feature.labels} preview={feature.preview} />
 
         <h3 className={`mt-5 font-heading text-[1.16rem] leading-snug ${dark ? 'text-ondark' : 'text-ink'}`}>{feature.title}</h3>
         <p className={`mt-2 grow font-body text-[14px] leading-relaxed ${dark ? 'text-ondark-muted' : 'text-ink-muted'}`}>
@@ -256,6 +256,7 @@ export default function FeatureCards() {
               openLabel: t.features.open,
               closeLabel: t.features.close,
               labels: t.balance.categories.slice(0, 2).map((category) => category.label),
+              preview: t.features.preview,
             }}
             index={index}
             open={openId === feature.id}

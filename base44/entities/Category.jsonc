@@ -16,7 +16,7 @@
     "icon": {
       "type": "string",
       "default": "autre",
-      "description": "Cl\u00e9 d'ic\u00f4ne : logement, alimentation, transport, shopping, abonnements, loisirs, sante, salaire, autre"
+      "description": "Clé d'icône : logement, alimentation, transport, shopping, abonnements, loisirs, sante, salaire, autre"
     },
     "color": {
       "type": "string",
@@ -29,41 +29,18 @@
   ],
   "rls": {
     "read": {
-      "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "created_by_id": "{{user.id}}"
     },
-    "create": {},
+    "create": {
+      "user_condition": {
+        "id": "{{user.id}}"
+      }
+    },
     "update": {
-      "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "created_by_id": "{{user.id}}"
     },
     "delete": {
-      "$or": [
-        {
-          "created_by_id": "{{user.id}}"
-        },
-        {
-          "user_condition": {
-            "role": "admin"
-          }
-        }
-      ]
+      "created_by_id": "{{user.id}}"
     }
   }
 }

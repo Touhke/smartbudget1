@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { base44 } from '@/api/base44Client';
+import { appText } from '@/lib/i18n';
 
 /* Conversations enregistrées et envoi des questions. Une seule demande à la fois. */
-export default function useAssistant({ userId, today, month }) {
+export default function useAssistant({ userId, today, month, language = 'fr' }) {
   const [chats, setChats] = useState([]);
   const [chatId, setChatId] = useState('');
   const [pending, setPending] = useState('');
@@ -20,14 +21,14 @@ export default function useAssistant({ userId, today, month }) {
       setChats(items);
       setChatId(items[0]?.id || '');
     }).catch(() => {
-      if (active) setError("L'historique de l'assistant n'a pas pu être chargé.");
+      if (active) setError(appText("L'historique de l'assistant n'a pas pu être chargé.", language));
     }).finally(() => {
       if (active) setLoading(false);
     });
     return () => {
       active = false;
     };
-  }, [userId]);
+  }, [userId, language]);
 
   // Renvoie false si la question n'est pas partie, pour la remettre dans le champ.
   const ask = async (question) => {
@@ -36,12 +37,13 @@ export default function useAssistant({ userId, today, month }) {
     setError('');
     setPending(question);
     try {
-      const { data } = await base44.functions.invoke('askAssistant', { question, chat_id: chatId || undefined, month, today });
+      const { data } = await base44.functions.invoke('askAssistant', { question, chat_id: chatId || undefined, month, today, language });
       setChats((list) => [data.chat, ...list.filter((c) => c.id !== data.chat.id)]);
       setChatId(data.chat.id);
       return true;
     } catch (e) {
-      setError(e.response?.data?.error || "L'assistant ne répond pas. Vérifiez votre connexion et réessayez.");
+      const serverError = e.response?.data?.error;
+      setError(serverError ? appText(serverError, language) : appText("L'assistant ne répond pas. Vérifiez votre connexion et réessayez.", language));
       return false;
     } finally {
       busy.current = false;

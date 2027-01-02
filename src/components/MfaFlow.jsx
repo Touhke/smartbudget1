@@ -4,6 +4,7 @@ import { Loader2 } from "lucide-react";
 import MfaMethodSetup from "@/components/MfaMethodSetup";
 import { CodeField, MfaHeader, MfaNotice, RememberDevice, ResendLine, useAppInfo, useCooldown } from "@/components/MfaParts";
 import { finishSignIn, mfaSession } from "@/lib/authMfaFlow";
+import { useAppText } from '@/lib/i18n';
 
 const SMS_RESEND_SECONDS = 60;
 
@@ -24,20 +25,21 @@ export default function MfaFlow({ challenge, returnTo, onManage }) {
 }
 
 function Enroll({ session, onDone }) {
+  const t = useAppText();
   const [method, setMethod] = useState(null);
   const info = useAppInfo();
   return (
     <>
       <MfaHeader
-        title={info && `${info.name || "This app"} requires multi-factor authentication`}
-        description={method ? null : "Add a second sign-in step to keep your account secure. Choose how you want to get your codes."}
+        title={info && t('{app} requires multi-factor authentication', { app: info.name || t('This app') })}
+        description={method ? null : t('Add a second sign-in step to keep your account secure. Choose how you want to get your codes.')}
       />
       {method ? (
         <MfaMethodSetup session={session} method={method} onDone={onDone} onBack={() => setMethod(null)} />
       ) : (
         <div className="space-y-3">
-          <Button className="w-full h-12 font-medium" onClick={() => setMethod("totp")}>Set up your authenticator app</Button>
-          <Button variant="outline" className="w-full h-12 font-medium" onClick={() => setMethod("sms")}>Enter your phone number</Button>
+          <Button className="w-full h-12 font-medium" onClick={() => setMethod("totp")}>{t('Set up your authenticator app')}</Button>
+          <Button variant="outline" className="w-full h-12 font-medium" onClick={() => setMethod("sms")}>{t('Enter your phone number')}</Button>
         </div>
       )}
     </>
@@ -45,6 +47,7 @@ function Enroll({ session, onDone }) {
 }
 
 function Verify({ session, challenge, returnTo, onDone }) {
+  const t = useAppText();
   const methods = challenge.mfa_methods;
   const [method, setMethod] = useState(methods.includes("totp") ? "totp" : "sms");
   const [code, setCode] = useState("");
@@ -92,27 +95,27 @@ function Verify({ session, challenge, returnTo, onDone }) {
   const other = methods.find((value) => value !== method);
   return (
     <>
-      <MfaHeader title="Verify your identity" />
+      <MfaHeader title={t('Verify your identity')} />
       <div className="space-y-4">
         <MfaNotice error={error} />
         <p className="text-sm text-muted-foreground text-center">
-          {method === "totp" ? "Enter the code from your authenticator app"
-            : sending && !cooldown ? `Sending code to ${phone}…` : `Enter the code sent to ${phone}`}
+          {method === "totp" ? t('Enter the code from your authenticator app')
+            : sending && !cooldown ? t('Sending code to {phone}…', { phone }) : t('Enter the code sent to {phone}', { phone })}
         </p>
         <CodeField id="mfa-code" value={code} onChange={setCode} onComplete={verify} />
         <RememberDevice checked={remember} onChange={setRemember} />
         <Button className="w-full h-12 font-medium" disabled={busy || code.length < 6} onClick={() => verify()}>
           {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-          {busy ? "Verifying..." : "Verify"}
+          {busy ? t('Verifying...') : t('Verify')}
         </Button>
         {method === "sms" && <ResendLine cooldown={cooldown} disabled={sending} onResend={sendCode} />}
         {other && (
           <Button variant="outline" className="w-full" onClick={() => { setMethod(other); setCode(""); setError(null); }}>
-            {other === "sms" ? "Verify via Text Message" : "Verify via Authenticator App"}
+            {t(other === "sms" ? 'Verify via Text Message' : 'Verify via Authenticator App')}
           </Button>
         )}
         <div className="text-center">
-          <a href={returnTo && returnTo !== "/" ? "/login?returnTo=" + encodeURIComponent(returnTo) : "/login"} className="text-sm text-muted-foreground hover:underline">Back to Login</a>
+          <a href={returnTo && returnTo !== "/" ? "/login?returnTo=" + encodeURIComponent(returnTo) : "/login"} className="text-sm text-muted-foreground hover:underline">{t('Back to Login')}</a>
         </div>
       </div>
     </>

@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Loader2, Lock, Mail } from "lucide-react";
 import GoogleIcon from "@/components/GoogleIcon";
+import { useAppText } from '@/lib/i18n';
 import MfaFlow from "@/components/MfaFlow";
 import MfaManage from "@/components/MfaManage";
 import { MfaHeader, MfaNotice, MfaScreen, useAppInfo } from "@/components/MfaParts";
@@ -36,6 +37,7 @@ const emailCode = (step, body) => post(step === "verify" ? "auth/email-codes/ver
 // /mfa: finishes a Google, Microsoft, Facebook, Apple or SSO sign-in that needs a second step
 // (?mfa_code=…), and opened directly it is the two-factor authentication settings page.
 export default function Mfa() {
+  const t = useAppText();
   const returnTo = safeReturnTo();
   const [challenge, setChallenge] = useState(null);
   const [managing, setManaging] = useState(null);
@@ -121,27 +123,27 @@ function ConfirmIdentity({ returnTo, onChallenge, initialError }) {
 
   return (
     <>
-      <MfaHeader title={info && `Welcome to ${info.name || "the app"}`} description="Sign in to continue" />
+      <MfaHeader title={info && t('Welcome to {app}', { app: info.name || t('the app') })} description={t('Sign in to continue')} />
       <MfaNotice error={error} />
-      {requested && <p role="status" className="mb-4 text-sm text-center text-muted-foreground">Your access request was sent. Once it's approved, sign in here to set up two-step verification.</p>}
+      {requested && <p role="status" className="mb-4 text-sm text-center text-muted-foreground">{t("Your access request was sent. Once it's approved, sign in here to set up two-step verification.")}</p>}
       {!options && !error && <Loader2 className="mx-auto w-6 h-6 animate-spin text-muted-foreground" />}
       {options && (
         <div className="space-y-4">
           {providers.map((provider) => (
             <Button key={provider.id} variant="outline" className="w-full h-12 text-sm font-medium" onClick={() => withProvider(provider.id)}>
               {provider.id === "google" && <GoogleIcon className="w-5 h-5 mr-2" />}
-              Continue with {provider.name}
+              {t('Continue with {provider}', { provider: provider.name })}
             </Button>
           ))}
           {(options.enable_sso_login || options.use_workspace_sso) && (
             <Button variant="outline" className="w-full h-12 text-sm font-medium" onClick={() => withProvider("sso")}>
-              Continue with SSO
+              {t('Continue with SSO')}
             </Button>
           )}
           {(withPassword || withCode) && (
             <form onSubmit={submit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="mfa-email">Email</Label>
+                <Label htmlFor="mfa-email">{t('Email')}</Label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
                   <Input id="mfa-email" type="email" autoComplete="email" placeholder="you@example.com" value={email}
@@ -150,13 +152,13 @@ function ConfirmIdentity({ returnTo, onChallenge, initialError }) {
               </div>
               {codeSent ? (
                 <div className="space-y-2 session-record-block">
-                  <Label htmlFor="mfa-email-code">Code from your email</Label>
+                  <Label htmlFor="mfa-email-code">{t('Code from your email')}</Label>
                   <Input id="mfa-email-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} placeholder="123456" value={code}
                     onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} className="h-12" required />
                 </div>
               ) : withPassword && (
                 <div className="space-y-2">
-                  <Label htmlFor="mfa-password">Password</Label>
+                  <Label htmlFor="mfa-password">{t('Password')}</Label>
                   <div className="relative">
                     <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" aria-hidden="true" />
                     <Input id="mfa-password" type="password" autoComplete="current-password" placeholder="••••••••" value={password}
@@ -166,11 +168,11 @@ function ConfirmIdentity({ returnTo, onChallenge, initialError }) {
               )}
               <Button type="submit" className="w-full h-12 font-medium" disabled={busy}>
                 {busy && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
-                {codeSent || withPassword ? "Continue" : "Email me a sign-in code"}
+                {t(codeSent || withPassword ? 'Continue' : 'Email me a sign-in code')}
               </Button>
               {withCode && (codeSent || withPassword) && (
                 <Button type="button" variant="outline" className="w-full h-12 font-medium" disabled={busy} onClick={sendCode}>
-                  {codeSent ? "Send a new code" : "Email me a sign-in code"}
+                  {t(codeSent ? 'Send a new code' : 'Email me a sign-in code')}
                 </Button>
               )}
             </form>

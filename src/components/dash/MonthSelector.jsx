@@ -2,12 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Calendar, Check, ChevronDown } from 'lucide-react';
 import { EASE } from './motion';
+import { useAppText } from '@/lib/i18n';
 
 /* Sélecteur de mois partagé : mois en cours + tous les mois contenant des
    opérations. Le mois choisi pilote revenus/dépenses, graphique, budgets et
    transactions du mois ; le solde et l'épargne restent calculés à aujourd'hui. */
 export default function MonthSelector({ months, value, onChange }) {
   const reduce = useReducedMotion();
+  const t = useAppText();
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -34,13 +36,13 @@ export default function MonthSelector({ months, value, onChange }) {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="flex items-center gap-2 rounded-lg border border-paper-line bg-paper-soft px-3 py-2 font-heading text-[12px] text-ink outline-none transition-colors duration-300 hover:border-brand/45 focus-visible:ring-2 focus-visible:ring-brand"
+        className="flex min-h-11 items-center gap-2 rounded-lg border border-paper-line bg-paper-soft px-3 py-2 font-heading text-[12px] text-ink outline-none transition-colors duration-300 hover:border-brand/45 focus-visible:ring-2 focus-visible:ring-brand"
       >
         <Calendar className="h-3.5 w-3.5 text-brand-deep" aria-hidden="true" />
-        <span className="capitalize">{current?.label || 'Mois'}</span>
+        <span className="capitalize">{current?.label || t('Mois')}</span>
         {current?.current && (
           <span className="rounded-full bg-brand/15 px-1.5 py-0.5 font-body text-[9px] uppercase tracking-[0.14em] text-brand-deep">
-            en cours
+            {t('en cours')}
           </span>
         )}
         <ChevronDown className={`h-3.5 w-3.5 text-ink-faint transition-transform duration-300 ${open ? 'rotate-180' : ''}`} aria-hidden="true" />
@@ -74,7 +76,7 @@ export default function MonthSelector({ months, value, onChange }) {
                 <span className="flex items-center gap-1.5">
                   {m.current && (
                     <span className="rounded-full bg-brand/15 px-1.5 py-0.5 font-body text-[9px] uppercase tracking-[0.12em] text-brand-deep">
-                      en cours
+                      {t('en cours')}
                     </span>
                   )}
                   {m.key === value && <Check className="h-3.5 w-3.5 text-brand-deep" aria-hidden="true" />}

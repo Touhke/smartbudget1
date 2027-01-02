@@ -2,6 +2,7 @@ import React, { useRef } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { useI18n } from '@/lib/i18n';
+import { useAuth } from '@/lib/AuthContext';
 import BalanceCard from './BalanceCard';
 import BrandButton from './BrandButton';
 import { childRise, EASE_OUT, maskLine, staggerParent } from './motionPresets';
@@ -9,6 +10,7 @@ import { childRise, EASE_OUT, maskLine, staggerParent } from './motionPresets';
 export default function Hero({ start }) {
   const reduce = useReducedMotion();
   const { t } = useI18n();
+  const { isAuthenticated } = useAuth();
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const parallax = useTransform(scrollYProgress, [0, 1], [0, 90]);
@@ -54,7 +56,7 @@ export default function Hero({ start }) {
             </motion.p>
 
             <motion.div variants={childRise(16)} className="mt-10 flex flex-wrap items-center gap-3">
-              <BrandButton to="/dashboard" size="lg" icon={ArrowRight}>
+              <BrandButton href={isAuthenticated ? '/dashboard' : '/login?returnTo=/dashboard'} size="lg" icon={ArrowRight}>
                 {t.hero.cta}
               </BrandButton>
               <BrandButton href="#analyse" variant="ghost" size="lg">
